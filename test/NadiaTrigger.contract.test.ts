@@ -1,7 +1,7 @@
 import { NadiaTrigger } from '../nodes/NadiaTrigger/NadiaTrigger.node';
 // A byte-for-byte copy of the shared contract fixture that the server, the SDKs
 // and this node all replay (nadia monorepo:
-// libraries/nestjs-libraries/src/database/prisma/webhooks/__fixtures__/signed-delivery.json).
+// apps/server/contract/signed-delivery.json).
 // It is copied rather than read by path because this package is published from
 // a mirror that holds this folder alone. `node scripts/check-n8n-contract.mjs`
 // fails when the two copies drift.

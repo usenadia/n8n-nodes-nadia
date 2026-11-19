@@ -1,5 +1,5 @@
 {
-  "$comment": "Contract fixture for outbound webhook signatures (docs/n8n.md § Les webhooks côté serveur). Signed string = `<timestamp>.<raw body>`, HMAC-SHA256 with the webhook secret, hex, prefixed `sha256=`. Consumed by the server test, the Node SDK, the Python SDK and the n8n Trigger tests: change one, change all.",
+  "$comment": "Contract fixture for outbound webhook signatures (docs/n8n.md § Les webhooks côté serveur). Signed string = `<timestamp>.<raw body>`, HMAC-SHA256 with the webhook secret, hex, prefixed `sha256=`. Lives in apps/server/contract/ since plan 64 phase 4. Consumed by the server test (internal/core/webhooks TestSignedDeliveryFixture), the Node SDK, the Python SDK and the n8n Trigger tests (its copy in apps/integrations/n8n/test/fixtures, held equal by scripts/check-n8n-contract.mjs): change one, change all.",
   "secret": "whsec_fixture_0123456789abcdef0123456789abcdef",
   "headers": {
     "X-Nadia-Event": "post.published",
