@@ -110,9 +110,10 @@ says are missing sent again before it confirms. The parts go to the upload
 host without your API key: the address Nadia hands out for that one file is
 the authorisation. A server that does not take parts gets the whole file in
 one `PUT`; a server without that route (an older self-hosted release) and
-any other type (HEIC, MOV, AVIF…, which Nadia converts) go whole through
-`POST /upload`, as before. The output is the same: the media, with `id` and
-`path`.
+any other image type (HEIC, which Nadia converts to JPEG; AVIF…) go whole
+through `POST /upload`, as before. A MOV or an M4V is converted on neither
+path: Nadia refuses it (`415`), convert it to MP4 first. The output is the
+same: the media, with `id` and `path`.
 
 ### Channels and workspaces are dropdowns
 
