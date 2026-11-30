@@ -67,7 +67,8 @@ export async function nadiaApiRequest(
 		throw new NodeApiError(this.getNode(), error as never);
 	}
 
-	if (looksLikeHtml(response)) {
+	// With `returnFullResponse` (the upload), the answer is under `body`.
+	if (looksLikeHtml(overrides?.returnFullResponse ? response?.body : response)) {
 		throw new NodeOperationError(this.getNode(), 'Nadia answered with a web page, not the API', {
 			description: `The Host of the Nadia credential must end with /api — for example https://app.usenadia.com/api. It is ${host || 'empty'}.`,
 		});

@@ -23,6 +23,7 @@ import {
 	type NadiaChannel,
 	type NadiaWorkspace,
 } from './GenericFunctions';
+import { uploadBinary } from './Upload';
 
 const POST_OPS = ['createPost'];
 
@@ -831,17 +832,11 @@ async function uploadFile(this: IExecuteFunctions, i: number): Promise<IDataObje
 	const binaryData = this.helpers.assertBinaryData(i, binaryPropertyName);
 	const buffer = await this.helpers.getBinaryDataBuffer(i, binaryPropertyName);
 
-	// `POST /upload` is a multipart endpoint (FileInterceptor('file')), so the
-	// body is a FormData and the request must not be sent as JSON.
-	const formData = new FormData();
-	formData.append(
-		'file',
-		new Blob([buffer], { type: binaryData.mimeType || 'application/octet-stream' }),
+	return uploadBinary.call(
+		this,
+		i,
+		buffer,
 		binaryData.fileName || 'file',
+		binaryData.mimeType || 'application/octet-stream',
 	);
-
-	return nadiaApiRequest.call(this, 'POST', '/upload', undefined, undefined, {
-		body: formData,
-		json: false,
-	});
 }

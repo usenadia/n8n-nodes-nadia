@@ -90,7 +90,7 @@ folder of the repository (Workflows → **Import from File**):
 | Get Posts | `GET /posts` |
 | Delete Post | `DELETE /posts/:id` |
 | Find Free Slot | `GET /find-slot/:id` |
-| Upload File | `POST /upload` (binary from a previous node) |
+| Upload File | `POST /uploads`, the parts, then `POST /uploads/:id/confirm` (binary from a previous node; see below) |
 | Upload File From URL | `POST /upload-from-url` |
 | Get Channels | `GET /integrations` |
 | Get Workspaces | `GET /workspaces` |
@@ -100,6 +100,19 @@ folder of the repository (Workflows → **Import from File**):
 | Get Cards | `GET /contents` (filtered by column in the node) |
 | Move Card | `PUT /contents/:id/move` |
 | Update Card | `PUT /contents/:id` |
+
+### Upload File sends large videos in parts
+
+Since 0.3.0, an MP4, JPEG, PNG, WebP or GIF goes in parts of 20 MB straight
+to Nadia's storage: four parts at a time, a part cut by the network (or
+answered by a 5xx or a 429) sent again, three tries, and the parts Nadia
+says are missing sent again before it confirms. The parts go to the upload
+host without your API key: the address Nadia hands out for that one file is
+the authorisation. A server that does not take parts gets the whole file in
+one `PUT`; a server without that route (an older self-hosted release) and
+any other type (HEIC, MOV, AVIF…, which Nadia converts) go whole through
+`POST /upload`, as before. The output is the same: the media, with `id` and
+`path`.
 
 ### Channels and workspaces are dropdowns
 
