@@ -23,7 +23,7 @@ import {
 	type NadiaChannel,
 	type NadiaWorkspace,
 } from './GenericFunctions';
-import { uploadBinary } from './Upload';
+import { uploadBinary, uploadFromUrl } from './Upload';
 
 const POST_OPS = ['createPost'];
 
@@ -705,9 +705,7 @@ export class Nadia implements INodeType {
 					responseData = await uploadFile.call(this, i);
 				} else if (operation === 'uploadFromUrl') {
 					const fileUrl = this.getNodeParameter('fileUrl', i) as string;
-					responseData = await nadiaApiRequest.call(this, 'POST', '/upload-from-url', {
-						url: fileUrl,
-					});
+					responseData = await uploadFromUrl.call(this, i, fileUrl);
 				} else {
 					throw new NodeOperationError(this.getNode(), `Unknown operation: ${operation}`, {
 						itemIndex: i,

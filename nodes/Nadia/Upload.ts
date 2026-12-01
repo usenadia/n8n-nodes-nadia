@@ -236,6 +236,66 @@ function sendWhole(
 	return put.call(this, itemIndex, session.uploadUrl, buffer, headers);
 }
 
+/** Reads of a long import from a URL: every 3 s, 15 minutes at most. */
+export const IMPORT_POLL_MS = 3000;
+export const IMPORT_TIMEOUT_MS = 15 * 60 * 1000;
+
+/** `POST /upload-from-url` past 25 s, and `GET /upload-from-url/:id` (plan 65). */
+interface UrlImport {
+	id: string;
+	status: 'running' | 'done' | 'failed';
+	media: IDataObject | null;
+	error: { statusCode: number; msg: string } | null;
+}
+
+/** An import answered 202, not yet a media (a media has a `path`). */
+const isUrlImport = (v: unknown): v is UrlImport =>
+	!!v &&
+	typeof v === 'object' &&
+	typeof (v as UrlImport).id === 'string' &&
+	typeof (v as UrlImport).status === 'string' &&
+	!('path' in (v as object));
+
+/**
+ * The Upload From URL operation: `POST /upload-from-url`. A long import (not
+ * done within 25 s) is answered 202 by the server and goes on there; it is
+ * read again here (`GET /upload-from-url/:id`) until it ends, so the node
+ * still returns the media. A failed import throws the error the server would
+ * have answered at once (its status and `msg`).
+ */
+export async function uploadFromUrl(
+	this: IExecuteFunctions,
+	itemIndex: number,
+	url: string,
+): Promise<IDataObject> {
+	let current: unknown = await nadiaApiRequest.call(this, 'POST', '/upload-from-url', { url });
+	if (!isUrlImport(current)) return current as IDataObject;
+	const deadline = Date.now() + IMPORT_TIMEOUT_MS;
+	while (isUrlImport(current) && current.status === 'running') {
+		if (Date.now() >= deadline) {
+			throw new NodeApiError(this.getNode(), current as unknown as JsonObject, {
+				httpCode: '504',
+				message: `The import from a URL ${current.id} did not end within ${IMPORT_TIMEOUT_MS / 60000} minutes`,
+				itemIndex,
+			});
+		}
+		await sleep(IMPORT_POLL_MS);
+		current = await nadiaApiRequest.call(
+			this,
+			'GET',
+			`/upload-from-url/${encodeURIComponent(current.id)}`,
+		);
+	}
+	const end = current as UrlImport;
+	if (end.status === 'done' && end.media) return end.media;
+	const error = end.error ?? { statusCode: 500, msg: 'The import from a URL failed' };
+	throw new NodeApiError(this.getNode(), { msg: error.msg } as JsonObject, {
+		httpCode: String(error.statusCode),
+		message: error.msg,
+		itemIndex,
+	});
+}
+
 /**
  * A PUT of raw bytes, without the API key (the URL is the credential): three
  * tries on a network error, a 5xx or a 429, none on anything else.

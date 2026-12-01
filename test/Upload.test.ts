@@ -314,3 +314,62 @@ describe('Upload File, in parts (plan 83)', () => {
 		expect(directType('photo.avif', 'image/avif')).toBeUndefined();
 	});
 });
+
+describe('Upload From URL (plan 65)', () => {
+	const MEDIA = { id: 'm1', name: 'a.mp4', originalName: null, path: 'https://media.test/a.mp4', thumbnail: null, alt: null };
+	const RUNNING = { id: 'i1', status: 'running', media: null, error: null, createdAt: 'x', finishedAt: null };
+
+	const runFromUrl = async (answers: unknown[]) => {
+		const calls: { method: string; url: string; body?: unknown }[] = [];
+		const api = jest.fn(async (_credential: string, req: Request) => {
+			calls.push({ method: req.method, url: req.url.replace('https://h/api', ''), body: req.body });
+			const next = answers.shift();
+			if (next instanceof Error) throw next;
+			return next;
+		});
+		const context = {
+			getInputData: () => [{ json: {} }],
+			getNodeParameter: (name: string) =>
+				name === 'operation' ? 'uploadFromUrl' : name === 'fileUrl' ? 'https://cdn.example/a.mp4' : undefined,
+			getCredentials: jest.fn().mockResolvedValue({ apiKey: 'k', host: 'https://h/api' }),
+			helpers: {
+				httpRequestWithAuthentication: api,
+				returnJsonArray: (data: unknown) => (Array.isArray(data) ? data : [data]).map((json) => ({ json })),
+				constructExecutionMetaData: (items: unknown[]) => items,
+			},
+			continueOnFail: () => false,
+			getNode: () => ({ name: 'Nadia', type: 'n8n-nodes-nadia.nadia', typeVersion: 1 }),
+		};
+		const run = async () => {
+			const [out] = await node.execute.call(context as never);
+			return out[0].json;
+		};
+		return { calls, run };
+	};
+
+	it('returns the media at once when the import is fast, as before', async () => {
+		const { calls, run } = await runFromUrl([MEDIA]);
+		expect(await run()).toEqual(MEDIA);
+		expect(calls).toEqual([{ method: 'POST', url: '/public/v1/upload-from-url', body: { url: 'https://cdn.example/a.mp4' } }]);
+	});
+
+	it('reads a long import (202) again until its media', async () => {
+		const { calls, run } = await runFromUrl([RUNNING, RUNNING, { ...RUNNING, status: 'done', media: MEDIA }]);
+		expect(await run()).toEqual(MEDIA);
+		expect(calls.slice(1).map((c) => `${c.method} ${c.url}`)).toEqual([
+			'GET /public/v1/upload-from-url/i1',
+			'GET /public/v1/upload-from-url/i1',
+		]);
+	});
+
+	it('throws the error the call would have answered when the import failed', async () => {
+		const { run } = await runFromUrl([
+			RUNNING,
+			{ ...RUNNING, status: 'failed', error: { statusCode: 400, msg: 'Failed to fetch URL' } },
+		]);
+		const err = await run().catch((e: unknown) => e);
+		expect(err).toBeInstanceOf(NodeApiError);
+		expect((err as NodeApiError).message).toBe('Failed to fetch URL');
+		expect((err as NodeApiError).httpCode).toBe('400');
+	});
+});
