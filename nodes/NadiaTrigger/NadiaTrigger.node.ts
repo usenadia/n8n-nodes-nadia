@@ -11,7 +11,11 @@ import type {
 import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 import { createHmac, timingSafeEqual } from 'crypto';
 
-import { nadiaApiRequest, type NadiaChannel } from '../Nadia/GenericFunctions';
+import {
+	nadiaApiRequest,
+	nadiaConfirmableRequest,
+	type NadiaChannel,
+} from '../Nadia/GenericFunctions';
 
 export class NadiaTrigger implements INodeType {
 	description: INodeTypeDescription = {
@@ -71,8 +75,7 @@ export class NadiaTrigger implements INodeType {
 					{
 						name: 'Email Captured',
 						value: 'automation.email_captured',
-						description:
-							'An automation recorded the email address of the person it is talking to',
+						description: 'An automation recorded the email address of the person it is talking to',
 					},
 					{
 						name: 'Post Published',
@@ -149,7 +152,12 @@ export class NadiaTrigger implements INodeType {
 					integrations: channelIds.map((id) => ({ id })),
 				};
 
-				const response = await nadiaApiRequest.call(this, 'POST', '/webhooks', body);
+				// Activating the workflow is the user's yes: if creating a webhook
+				// waits for one in Nadia (Settings › Developers), it is confirmed.
+				const response = await nadiaConfirmableRequest.call(this, 'POST', '/webhooks', {
+					body,
+					mode: 'auto',
+				});
 
 				if (!response?.id) {
 					throw new NodeOperationError(
@@ -174,7 +182,20 @@ export class NadiaTrigger implements INodeType {
 				}
 
 				try {
-					await nadiaApiRequest.call(this, 'DELETE', `/webhooks/${webhookData.webhookId}`);
+					// Deactivating the workflow is the user's yes: deleting a webhook
+					// waits for one by default, and without it the webhook would stay
+					// in Nadia, delivering to a URL nobody listens to.
+					const answer = await nadiaConfirmableRequest.call(
+						this,
+						'DELETE',
+						`/webhooks/${webhookData.webhookId}`,
+						{ mode: 'auto' },
+					);
+					if (answer?.needsConfirmation) {
+						this.logger.warn('Nadia did not delete the webhook: it still waits for a yes', {
+							webhookId: webhookData.webhookId,
+						});
+					}
 				} catch (error) {
 					// Already gone on the Nadia side (deleted from the app) — nothing to
 					// clean up, but say so rather than swallow it.

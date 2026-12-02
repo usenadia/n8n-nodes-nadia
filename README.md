@@ -101,6 +101,25 @@ folder of the repository (Workflows → **Import from File**):
 | Move Card | `PUT /contents/:id/move` |
 | Update Card | `PUT /contents/:id` |
 
+### Delete Post can wait for a yes
+
+In Nadia, **Settings › Developers**, each action of the API either runs at
+once or waits for a yes (the same columns as the MCP; by default, every
+deletion waits). Such an action answers `428` and does nothing. The
+**Confirmation** option of Delete Post says what the node does then:
+
+- **Return the Preview** (default): the item is `{ needsConfirmation: true,
+  done: false, preview, confirmationToken, message }`, nothing was deleted.
+  Show the preview to someone (Slack, e-mail…), and on their yes run Delete
+  Post again with **Use a Confirmation Token** and that token (single use,
+  15 minutes).
+- **Confirm Automatically**: the same request is sent again at once with its
+  token, and the post is deleted.
+
+The trigger confirms its own webhook on activation and deactivation: turning
+the workflow on or off is the yes. Details:
+[usenadia.com/docs/public-api/confirmations](https://usenadia.com/docs/public-api/confirmations).
+
 ### Upload File sends large videos in parts
 
 Since 0.3.0, an MP4, JPEG, PNG, WebP or GIF goes in parts of 20 MB straight

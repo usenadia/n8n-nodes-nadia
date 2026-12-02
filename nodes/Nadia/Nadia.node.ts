@@ -17,15 +17,20 @@ import {
 	defaultDateRange,
 	jsonSchemaTypeToFieldType,
 	nadiaApiRequest,
+	nadiaConfirmableRequest,
 	parseMedia,
 	toPostHtml,
 	toStringArray,
+	type ConfirmationMode,
 	type NadiaChannel,
 	type NadiaWorkspace,
 } from './GenericFunctions';
 import { uploadBinary, uploadFromUrl } from './Upload';
 
 const POST_OPS = ['createPost'];
+
+// The operations whose route can wait for a yes (Settings › Developers).
+const CONFIRMABLE_OPS = ['deletePost'];
 
 // The content board (docs/roadmap/20-content-os.md): one card per video.
 const STAGE_OPTIONS = [
@@ -196,12 +201,7 @@ export class Nadia implements INodeType {
 					'The channel to post on. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 				displayOptions: {
 					show: {
-						operation: [
-							...POST_OPS,
-							'findFreeSlot',
-							'getAnalytics',
-							'getChannelSettings',
-						],
+						operation: [...POST_OPS, 'findFreeSlot', 'getAnalytics', 'getChannelSettings'],
 					},
 				},
 			},
@@ -388,6 +388,48 @@ export class Nadia implements INodeType {
 					show: { operation: ['deletePost'] },
 				},
 			},
+			{
+				displayName: 'Confirmation',
+				name: 'confirmation',
+				type: 'options',
+				options: [
+					{
+						name: 'Return the Preview',
+						value: 'preview',
+						description:
+							'If Nadia waits for a yes, nothing is done: the output is the preview and its confirmation token',
+					},
+					{
+						name: 'Confirm Automatically',
+						value: 'auto',
+						description:
+							'If Nadia waits for a yes, the same request is sent again at once with its token: the action runs',
+					},
+					{
+						name: 'Use a Confirmation Token',
+						value: 'token',
+						description: 'Send the token of an earlier preview: the action runs',
+					},
+				],
+				default: 'preview',
+				description:
+					'In Nadia, Settings › Developers, an action can wait for a yes (by default, every deletion does). See https://usenadia.com/docs/public-api/confirmations.',
+				displayOptions: {
+					show: { operation: CONFIRMABLE_OPS },
+				},
+			},
+			{
+				displayName: 'Confirmation Token',
+				name: 'confirmationToken',
+				type: 'string',
+				default: '',
+				required: true,
+				description:
+					'The confirmationToken of an earlier preview, for the same request. Single use, valid 15 minutes.',
+				displayOptions: {
+					show: { operation: CONFIRMABLE_OPS, confirmation: ['token'] },
+				},
+			},
 
 			// ──────────────────────────────────────────────────────────────
 			// Upload
@@ -572,9 +614,7 @@ export class Nadia implements INodeType {
 		},
 
 		resourceMapping: {
-			async getChannelSettingsMapping(
-				this: ILoadOptionsFunctions,
-			): Promise<ResourceMapperFields> {
+			async getChannelSettingsMapping(this: ILoadOptionsFunctions): Promise<ResourceMapperFields> {
 				const channelId = this.getCurrentNodeParameter('channelId') as string;
 				if (!channelId) {
 					return { fields: [] };
@@ -659,7 +699,10 @@ export class Nadia implements INodeType {
 					responseData = await createPost.call(this, i);
 				} else if (operation === 'deletePost') {
 					const postId = this.getNodeParameter('postId', i) as string;
-					responseData = await nadiaApiRequest.call(this, 'DELETE', `/posts/${postId}`);
+					responseData = await nadiaConfirmableRequest.call(this, 'DELETE', `/posts/${postId}`, {
+						...confirmation.call(this, i),
+						itemIndex: i,
+					});
 				} else if (operation === 'findFreeSlot') {
 					const channelId = this.getNodeParameter('channelId', i) as string;
 					responseData = await nadiaApiRequest.call(this, 'GET', `/find-slot/${channelId}`);
@@ -685,7 +728,8 @@ export class Nadia implements INodeType {
 					responseData = settings?.output ?? settings;
 				} else if (operation === 'getPosts') {
 					const fallback = defaultDateRange(30);
-					const startDate = (this.getNodeParameter('startDate', i, '') as string) || fallback.startDate;
+					const startDate =
+						(this.getNodeParameter('startDate', i, '') as string) || fallback.startDate;
 					const endDate = (this.getNodeParameter('endDate', i, '') as string) || fallback.endDate;
 					const channelId = this.getNodeParameter('postsChannelId', i, '') as string;
 					const workspaceId = this.getNodeParameter('workspaceId', i, '') as string;
@@ -742,6 +786,17 @@ export class Nadia implements INodeType {
 
 // The fields of the collection that were actually filled, as the API names
 // them. An empty collection sends nothing, so an update leaves the card as is.
+/** The Confirmation option of an item: how a `428` is handled. */
+function confirmation(
+	this: IExecuteFunctions,
+	i: number,
+): { mode: ConfirmationMode; token?: string } {
+	const mode = this.getNodeParameter('confirmation', i, 'preview') as ConfirmationMode;
+	return mode === 'token'
+		? { mode, token: (this.getNodeParameter('confirmationToken', i, '') as string).trim() }
+		: { mode };
+}
+
 function cardFields(this: IExecuteFunctions, i: number): IDataObject {
 	const fields = this.getNodeParameter('cardFields', i, {}) as IDataObject;
 	const body: IDataObject = {};

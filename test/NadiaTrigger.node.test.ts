@@ -30,12 +30,25 @@ describe('NadiaTrigger description', () => {
 	});
 });
 
+/** What n8n's helper answers: the body, or `{ statusCode, body }` with `returnFullResponse`. */
+const answer = (req: { returnFullResponse?: boolean }, statusCode: number, body: unknown) =>
+	req.returnFullResponse ? { statusCode, body, headers: {} } : body;
+
+const confirmation = (token: string) => ({
+	needsConfirmation: true,
+	preview: { action: 'webhook.delete', request: 'DELETE /public/v1/webhooks/wh-1' },
+	confirmationToken: token,
+	errors: 'Nothing was done.',
+});
+
 describe('webhookMethods', () => {
 	const makeHook = (overrides: Record<string, unknown> = {}) => {
 		const staticData: Record<string, unknown> = (overrides.staticData as never) ?? {};
 		const httpRequestWithAuthentication = jest
 			.fn()
-			.mockResolvedValue({ id: 'wh-1', secret: SECRET });
+			.mockImplementation(async (_credential: string, req: { returnFullResponse?: boolean }) =>
+				answer(req, 200, { id: 'wh-1', secret: SECRET }),
+			);
 		return {
 			staticData,
 			httpRequestWithAuthentication,
@@ -103,6 +116,26 @@ describe('webhookMethods', () => {
 		expect(httpRequestWithAuthentication.mock.calls[0][1]).toMatchObject({
 			method: 'DELETE',
 			url: 'https://h/api/public/v1/webhooks/wh-1',
+		});
+		expect(staticData).toEqual({});
+	});
+
+	// Deleting a webhook waits for a yes by default: turning the workflow off
+	// is that yes, or the webhook would stay and deliver to a dead URL.
+	it('confirms a deletion that waits for a yes', async () => {
+		const staticData: Record<string, unknown> = { webhookId: 'wh-1', secret: SECRET };
+		const { context, httpRequestWithAuthentication } = makeHook({ staticData });
+		httpRequestWithAuthentication
+			.mockImplementationOnce(async (_c: string, req: never) => answer(req, 428, confirmation('tok-9')))
+			.mockImplementationOnce(async (_c: string, req: never) => answer(req, 200, { id: 'wh-1' }));
+
+		await node.webhookMethods.default.delete.call(context as never);
+
+		expect(httpRequestWithAuthentication).toHaveBeenCalledTimes(2);
+		expect(httpRequestWithAuthentication.mock.calls[1][1]).toMatchObject({
+			method: 'DELETE',
+			url: 'https://h/api/public/v1/webhooks/wh-1',
+			qs: { confirmationToken: 'tok-9' },
 		});
 		expect(staticData).toEqual({});
 	});

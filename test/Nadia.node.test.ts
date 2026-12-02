@@ -308,3 +308,82 @@ describe('content board operations', () => {
 		expect(out.map((item) => item.json.id)).toEqual(['b']);
 	});
 });
+
+describe('Delete Post: an action that waits for a yes (428)', () => {
+	const confirmation = (token: string) => ({
+		needsConfirmation: true,
+		preview: { action: 'post.delete', request: 'DELETE /public/v1/posts/p1' },
+		confirmationToken: token,
+		errors: 'Nothing was done: this action waits for a yes.',
+	});
+
+	const run = async (params: Record<string, unknown>, ...answers: Array<[number, unknown]>) => {
+		const httpRequestWithAuthentication = jest.fn();
+		for (const [statusCode, body] of answers) {
+			httpRequestWithAuthentication.mockImplementationOnce(async (_c: string, req: { returnFullResponse?: boolean }) =>
+				req.returnFullResponse ? { statusCode, body, headers: {} } : body,
+			);
+		}
+		const context = {
+			getInputData: () => [{ json: {} }],
+			getNodeParameter: (name: string, _i: number, fallback?: unknown) =>
+				name === 'operation' ? 'deletePost' : name in params ? params[name] : fallback,
+			getCredentials: jest.fn().mockResolvedValue({ apiKey: 'k', host: 'https://h/api' }),
+			helpers: {
+				httpRequestWithAuthentication,
+				returnJsonArray: (data: unknown) =>
+					(Array.isArray(data) ? data : [data]).map((json) => ({ json })),
+				constructExecutionMetaData: (items: unknown[]) => items,
+			},
+			continueOnFail: () => false,
+			getNode: () => ({ name: 'Nadia' }),
+		};
+		const [out] = await node.execute.call(context as never);
+		return { out, requests: httpRequestWithAuthentication.mock.calls.map((c) => c[1]) };
+	};
+
+	it('offers the option on Delete Post, the preview by default', () => {
+		const option = node.description.properties.find((p) => p.name === 'confirmation');
+		expect(option?.default).toBe('preview');
+		expect(option?.displayOptions?.show?.operation).toEqual(['deletePost']);
+	});
+
+	it('by default, the 428 comes out as a readable item and nothing is sent again', async () => {
+		const { out, requests } = await run({ postId: 'p1' }, [428, confirmation('tok-1')]);
+		expect(requests).toHaveLength(1);
+		expect(out[0].json).toEqual({
+			needsConfirmation: true,
+			done: false,
+			preview: { action: 'post.delete', request: 'DELETE /public/v1/posts/p1' },
+			confirmationToken: 'tok-1',
+			message: 'Nothing was done: this action waits for a yes.',
+		});
+	});
+
+	it('« Confirm Automatically » sends the same request again with the token, once', async () => {
+		const { out, requests } = await run(
+			{ postId: 'p1', confirmation: 'auto' },
+			[428, confirmation('tok-2')],
+			[200, { id: 'p1', posts: [] }],
+		);
+		expect(requests).toHaveLength(2);
+		expect(requests[1]).toMatchObject({
+			method: 'DELETE',
+			url: 'https://h/api/public/v1/posts/p1',
+			qs: { confirmationToken: 'tok-2' },
+		});
+		expect(out[0].json).toEqual({ id: 'p1', posts: [] });
+	});
+
+	it('« Use a Confirmation Token » sends it with the first request', async () => {
+		const { requests } = await run(
+			{ postId: 'p1', confirmation: 'token', confirmationToken: ' tok-3 ' },
+			[200, { id: 'p1' }],
+		);
+		expect(requests[0].qs).toEqual({ confirmationToken: 'tok-3' });
+	});
+
+	it('another refusal still fails the node', async () => {
+		await expect(run({ postId: 'p1' }, [404, { msg: 'Post not found' }])).rejects.toThrow(/Post not found/);
+	});
+});

@@ -6,14 +6,12 @@ import type {
 	IHttpRequestOptions,
 	ILoadOptionsFunctions,
 	IWebhookFunctions,
+	JsonObject,
 } from 'n8n-workflow';
 import { NodeApiError, NodeOperationError } from 'n8n-workflow';
 
 export type NadiaFunctions =
-	| IExecuteFunctions
-	| ILoadOptionsFunctions
-	| IHookFunctions
-	| IWebhookFunctions;
+	IExecuteFunctions | ILoadOptionsFunctions | IHookFunctions | IWebhookFunctions;
 
 /**
  * One authenticated call to the Nadia public API.
@@ -255,4 +253,113 @@ export function jsonSchemaTypeToFieldType(
 		default:
 			return 'string';
 	}
+}
+
+/**
+ * How an action that waits for a yes is handled (Settings › Developers: the
+ * same columns as the MCP). Such an action answers `428` and does nothing.
+ *
+ *   preview  the `428` comes out as the item: `needsConfirmation`, `preview`
+ *            (what the action would do) and `confirmationToken`, nothing done
+ *   auto     the same request is sent again at once with its token (once)
+ *   token    the request carries a token from an earlier `428`
+ */
+export type ConfirmationMode = 'preview' | 'auto' | 'token';
+
+/** What a `428` becomes in the output when it is not confirmed. */
+export interface ConfirmationNeeded extends IDataObject {
+	needsConfirmation: true;
+	done: false;
+	preview: IDataObject;
+	confirmationToken: string;
+	message: string;
+}
+
+/** A `428` that carries what a confirmation needs. */
+export function isConfirmation(statusCode: number, body: unknown): boolean {
+	return (
+		statusCode === 428 &&
+		!!body &&
+		typeof body === 'object' &&
+		(body as IDataObject).needsConfirmation === true
+	);
+}
+
+function errorMessage(body: unknown): string | undefined {
+	if (!body || typeof body !== 'object') return undefined;
+	const { msg, message } = body as { msg?: unknown; message?: unknown };
+	if (typeof msg === 'string') return msg;
+	if (typeof message === 'string') return message;
+	if (Array.isArray(message) && message.every((m) => typeof m === 'string'))
+		return message.join('; ');
+	return undefined;
+}
+
+/**
+ * {@link nadiaApiRequest} for a route that may wait for a yes. A `428` is
+ * handled as `mode` says; any other refusal throws, as usual. The confirmed
+ * request is the same one plus `?confirmationToken=`.
+ */
+export async function nadiaConfirmableRequest(
+	this: NadiaFunctions,
+	method: IHttpRequestMethods,
+	endpoint: string,
+	options: {
+		body?: IDataObject;
+		query?: IDataObject;
+		mode?: ConfirmationMode;
+		token?: string;
+		itemIndex?: number;
+	} = {},
+	// Same reason as nadiaApiRequest: each route answers its own shape.
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+): Promise<any> {
+	const mode = options.mode ?? 'preview';
+	const send = async (token?: string) =>
+		(await nadiaApiRequest.call(
+			this,
+			method,
+			endpoint,
+			options.body,
+			{ ...(options.query ?? {}), ...(token ? { confirmationToken: token } : {}) },
+			{ returnFullResponse: true, ignoreHttpStatusErrors: true },
+		)) as { statusCode: number; body: unknown };
+
+	const first = mode === 'token' && options.token ? options.token : undefined;
+	let response = await send(first);
+
+	if (isConfirmation(response.statusCode, response.body) && mode === 'auto' && !first) {
+		const token = (response.body as IDataObject).confirmationToken;
+		if (typeof token === 'string' && token) response = await send(token);
+	}
+
+	if (isConfirmation(response.statusCode, response.body)) {
+		const body = response.body as IDataObject;
+		const needed: ConfirmationNeeded = {
+			needsConfirmation: true,
+			done: false,
+			preview: (body.preview && typeof body.preview === 'object'
+				? body.preview
+				: {}) as IDataObject,
+			confirmationToken: typeof body.confirmationToken === 'string' ? body.confirmationToken : '',
+			message:
+				typeof body.errors === 'string'
+					? body.errors
+					: 'Nothing was done: this action waits for a yes in Nadia (Settings › Developers).',
+		};
+		return needed;
+	}
+
+	if (response.statusCode >= 300) {
+		const body = (
+			response.body && typeof response.body === 'object' ? response.body : {}
+		) as JsonObject;
+		throw new NodeApiError(this.getNode(), body, {
+			httpCode: String(response.statusCode),
+			message: errorMessage(response.body) ?? `Nadia refused the request (${response.statusCode})`,
+			...(options.itemIndex !== undefined ? { itemIndex: options.itemIndex } : {}),
+		});
+	}
+
+	return response.body;
 }
