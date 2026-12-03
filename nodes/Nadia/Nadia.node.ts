@@ -422,6 +422,7 @@ export class Nadia implements INodeType {
 				displayName: 'Confirmation Token',
 				name: 'confirmationToken',
 				type: 'string',
+				typeOptions: { password: true },
 				default: '',
 				required: true,
 				description:
