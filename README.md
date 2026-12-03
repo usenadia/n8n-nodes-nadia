@@ -103,7 +103,7 @@ folder of the repository (Workflows → **Import from File**):
 
 ### Delete Post can wait for a yes
 
-In Nadia, **Settings › Developers**, each action of the API either runs at
+Since 0.4.0. In Nadia, **Settings › Developers**, each action of the API either runs at
 once or waits for a yes (the same columns as the MCP; by default, every
 deletion waits). Such an action answers `428` and does nothing. The
 **Confirmation** option of Delete Post says what the node does then:
