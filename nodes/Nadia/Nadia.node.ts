@@ -316,14 +316,14 @@ export class Nadia implements INodeType {
 						name: 'group',
 						type: 'string',
 						default: '',
-						description: 'Group ID to publish the same content on several channels at once',
+						description: 'The group of existing posts to replace: the posts of that group are deleted and this one takes their place. Leave empty for a new post',
 					},
 					{
 						displayName: 'Shorten Links',
 						name: 'shortLink',
 						type: 'boolean',
 						default: false,
-						description: 'Whether to replace links with trackable short links',
+						description: 'Required by the API, but nothing is shortened: the links of the text are published as written',
 					},
 					{
 						displayName: 'Tags',
