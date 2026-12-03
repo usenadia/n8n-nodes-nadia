@@ -153,7 +153,7 @@ export class NadiaTrigger implements INodeType {
 				};
 
 				// Activating the workflow is the user's yes: if creating a webhook
-				// waits for one in Nadia (Settings › Developers), it is confirmed.
+				// waits for one in Nadia (Settings › API & MCP), it is confirmed.
 				const response = await nadiaConfirmableRequest.call(this, 'POST', '/webhooks', {
 					body,
 					mode: 'auto',

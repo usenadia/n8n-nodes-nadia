@@ -27,12 +27,12 @@ or later.
 The node authenticates with a Nadia API key, sent in the `Authorization`
 header of every call to the public API (`/public/v1`).
 
-1. In Nadia, open **Settings → Developers** and copy your API key.
+1. In Nadia, open **Settings → API & MCP** and copy your API key.
 2. In n8n, create a **Nadia API** credential and fill in:
 
 | Field | Notes |
 |---|---|
-| **API Key** | The key from Settings → Developers. An OAuth token (`pos_…`) works too. |
+| **API Key** | The key from Settings → API & MCP. An OAuth token (`pos_…`) works too. |
 | **Host** | `https://app.usenadia.com/api` for the hosted app. |
 
 Saving the credential calls `GET /public/v1/is-connected`, so a wrong key or
@@ -49,7 +49,7 @@ of returning the app's login page.
 **Schedule a post.** Add a **Nadia** node, choose **Create Post**, pick a
 **Channel** from the dropdown, write the **Content**, and either set a date or
 turn on **Use Next Free Slot** to let Nadia book the next open slot of that
-channel's posting schedule. The channel's own settings (TikTok privacy, Instagram
+channel's posting schedule. The channel's own settings (TikTok posting method, Instagram
 post type…) appear below once the channel is picked.
 
 **Post with an image.** Put an **Upload File From URL** (or **Upload File**,
@@ -97,13 +97,13 @@ folder of the repository (Workflows → **Import from File**):
 | Get Channel Settings | `GET /integration-settings/:id` |
 | Get Analytics | `GET /analytics/:id` |
 | Create Card | `POST /contents` |
-| Get Cards | `GET /contents` (filtered by column in the node) |
+| Get Cards | `GET /contents` (filtered by stage in the node) |
 | Move Card | `PUT /contents/:id/move` |
 | Update Card | `PUT /contents/:id` |
 
 ### Delete Post can wait for a yes
 
-Since 0.4.0. In Nadia, **Settings › Developers**, each action of the API either runs at
+Since 0.4.0. In Nadia, **Settings › API & MCP**, each action of the API either runs at
 once or waits for a yes (the same columns as the MCP; by default, every
 deletion waits). Such an action answers `428` and does nothing. The
 **Confirmation** option of Delete Post says what the node does then:
@@ -147,7 +147,7 @@ renamed from 0.1.x: a workflow saved with 0.1.x must pick its workspace again.
 
 ### Per-provider settings are read from the API
 
-Each network requires its own settings — TikTok alone has eight mandatory ones.
+Each network has its own settings (TikTok: posting method, comments, duets…).
 The node reads them live from `GET /integration-settings/:id` and renders them
 as real fields (a setting with a fixed list of values is a dropdown), so they
 stay in step with the app without a release here.

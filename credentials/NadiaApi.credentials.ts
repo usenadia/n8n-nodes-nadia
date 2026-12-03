@@ -24,7 +24,7 @@ export class NadiaApi implements ICredentialType {
 			default: '',
 			required: true,
 			description:
-				'Your Nadia API key. Get it from <a href="https://app.usenadia.com/settings" target="_blank">Settings → Developers</a>. An OAuth token (<code>pos_…</code>) works here too.',
+				'Your Nadia API key. Get it from <a href="https://app.usenadia.com/settings/developers" target="_blank">Settings → API & MCP</a>. An OAuth token (<code>pos_…</code>) works here too.',
 		},
 		{
 			displayName: 'Host',

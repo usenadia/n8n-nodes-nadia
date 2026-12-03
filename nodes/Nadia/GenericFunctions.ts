@@ -256,7 +256,7 @@ export function jsonSchemaTypeToFieldType(
 }
 
 /**
- * How an action that waits for a yes is handled (Settings › Developers: the
+ * How an action that waits for a yes is handled (Settings › API & MCP: the
  * same columns as the MCP). Such an action answers `428` and does nothing.
  *
  *   preview  the `428` comes out as the item: `needsConfirmation`, `preview`
@@ -345,7 +345,7 @@ export async function nadiaConfirmableRequest(
 			message:
 				typeof body.errors === 'string'
 					? body.errors
-					: 'Nothing was done: this action waits for a yes in Nadia (Settings › Developers).',
+					: 'Nothing was done: this action waits for a yes in Nadia (Settings › API & MCP).',
 		};
 		return needed;
 	}

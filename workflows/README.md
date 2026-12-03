@@ -20,7 +20,7 @@ maltaexpat dataset.
 
 Workflows → **Import from File** → pick the `.json` → then:
 
-1. add the **Nadia** credential (API key from Settings → Developers, host
+1. add the **Nadia** credential (API key from Settings → API & MCP, host
    `https://app.usenadia.com/api`),
 2. open the Nadia node and pick your channel from the dropdown — the
    provider settings load from the API right after,

@@ -29,7 +29,7 @@ import { uploadBinary, uploadFromUrl } from './Upload';
 
 const POST_OPS = ['createPost'];
 
-// The operations whose route can wait for a yes (Settings › Developers).
+// The operations whose route can wait for a yes (Settings › API & MCP).
 const CONFIRMABLE_OPS = ['deletePost'];
 
 // The content board (docs/roadmap/20-content-os.md): one card per video.
@@ -413,7 +413,7 @@ export class Nadia implements INodeType {
 				],
 				default: 'preview',
 				description:
-					'In Nadia, Settings › Developers, an action can wait for a yes (by default, every deletion does). See https://usenadia.com/docs/public-api/confirmations.',
+					'In Nadia, Settings › API & MCP, an action can wait for a yes (by default, every deletion does). See https://usenadia.com/docs/public-api/confirmations.',
 				displayOptions: {
 					show: { operation: CONFIRMABLE_OPS },
 				},
