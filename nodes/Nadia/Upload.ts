@@ -10,10 +10,10 @@ import { nadiaApiRequest } from './GenericFunctions';
  * by the network, a 5xx or a 429 sent again (three tries), and the parts the
  * confirm says are missing sent again before confirming once more. A server
  * that takes no parts answers a single PUT, which is done instead. A server
- * without that route (older, or self-hosted on an older release) and any
- * other type (HEIC, AVIF… which the server converts) go through
- * `POST /upload`, the whole file in one request, as before. A MOV or an M4V
- * is refused there (415): convert it to MP4 first.
+ * without that route (an older release) and any other type (HEIC, AVIF…
+ * which the server converts) go through `POST /upload`, the whole file in
+ * one request, as before. A MOV or an M4V is refused there (415): convert
+ * it to MP4 first.
  *
  * The bytes go to the upload host without the API key: the URL it hands out
  * is the credential.

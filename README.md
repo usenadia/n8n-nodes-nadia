@@ -40,8 +40,8 @@ host fails right away. A host without `/api` fails with *Host must end with
 /api*, and a node run with such a credential stops on the same message instead
 of returning the app's login page.
 
-> **Self-hosting?** The API lives behind `/api`, so the host must end with it —
-> `https://social.example.com/api`, not `https://social.example.com`. This is
+> The API lives behind `/api`, so the host must end with it —
+> `https://app.usenadia.com/api`, not `https://app.usenadia.com`. This is
 > the single most common setup mistake.
 
 ## Usage
@@ -128,7 +128,7 @@ answered by a 5xx or a 429) sent again, three tries, and the parts Nadia
 says are missing sent again before it confirms. The parts go to the upload
 host without your API key: the address Nadia hands out for that one file is
 the authorisation. A server that does not take parts gets the whole file in
-one `PUT`; a server without that route (an older self-hosted release) and
+one `PUT`; a server without that route (an older release) and
 any other image type (HEIC, which Nadia converts to JPEG; AVIF…) go whole
 through `POST /upload`, as before. A MOV or an M4V is converted on neither
 path: Nadia refuses it (`415`), convert it to MP4 first. The output is the

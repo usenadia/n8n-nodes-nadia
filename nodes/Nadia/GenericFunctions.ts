@@ -16,8 +16,8 @@ export type NadiaFunctions =
 /**
  * One authenticated call to the Nadia public API.
  *
- * The base URL comes from the credential, never from a constant: Nadia is
- * self-hostable, and so is n8n.
+ * The base URL comes from the credential, never from a constant
+ * (https://app.usenadia.com/api by default, a test server in the tests).
  */
 export async function nadiaApiRequest(
 	this: NadiaFunctions,

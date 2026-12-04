@@ -33,7 +33,7 @@ export class NadiaApi implements ICredentialType {
 			default: 'https://app.usenadia.com/api',
 			required: true,
 			description:
-				'Base URL of the Nadia API. Self-hosting? The API sits behind <code>/api</code>, so the host must end with it — for example <code>https://social.example.com/api</code>.',
+				'Base URL of the Nadia API. The API sits behind <code>/api</code>, so the host must end with it: <code>https://app.usenadia.com/api</code>.',
 		},
 	];
 
