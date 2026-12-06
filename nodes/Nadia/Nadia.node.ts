@@ -835,7 +835,8 @@ async function createPost(this: IExecuteFunctions, i: number): Promise<IDataObje
 		throw new NodeOperationError(this.getNode(), (error as Error).message, { itemIndex: i });
 	}
 
-	let date: string;
+	// A draft has no date: it waits in Nadia's drafts until it is placed.
+	let date: string | undefined;
 	if (type === 'schedule') {
 		const useFreeSlot = this.getNodeParameter('useFreeSlot', i, false) as boolean;
 		if (useFreeSlot) {
@@ -851,8 +852,8 @@ async function createPost(this: IExecuteFunctions, i: number): Promise<IDataObje
 		} else {
 			date = new Date(this.getNodeParameter('date', i) as string).toISOString();
 		}
-	} else {
-		// `now` and `draft` still need a valid date on the wire.
+	} else if (type === 'now') {
+		// `now` still needs a valid date on the wire.
 		date = new Date().toISOString();
 	}
 
@@ -860,7 +861,7 @@ async function createPost(this: IExecuteFunctions, i: number): Promise<IDataObje
 
 	const body: IDataObject = {
 		type,
-		date,
+		...(date ? { date } : {}),
 		shortLink: (additionalFields.shortLink as boolean) ?? false,
 		tags,
 		posts: [

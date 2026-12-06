@@ -126,6 +126,41 @@ describe('getWorkspaces', () => {
 	});
 });
 
+describe('Create Post', () => {
+	const run = async (params: Record<string, unknown>) => {
+		const httpRequestWithAuthentication = jest.fn().mockResolvedValue([{ postId: 'p1' }]);
+		const context = {
+			getInputData: () => [{ json: {} }],
+			getNodeParameter: (name: string, _i: number, fallback?: unknown) =>
+				name === 'operation' ? 'createPost' : name in params ? params[name] : fallback,
+			getCredentials: jest.fn().mockResolvedValue({ apiKey: 'k', host: 'https://h/api' }),
+			helpers: {
+				httpRequestWithAuthentication,
+				returnJsonArray: (data: unknown) =>
+					(Array.isArray(data) ? data : [data]).map((json) => ({ json })),
+				constructExecutionMetaData: (items: unknown[]) => items,
+			},
+			continueOnFail: () => false,
+			getNode: () => ({ name: 'Nadia' }),
+		};
+		await node.execute.call(context as never);
+		return httpRequestWithAuthentication.mock.calls[0][1].body;
+	};
+
+	// Plan 112: a draft has no date in Nadia until it is placed; the node
+	// used to send the moment of the call, a draft lost in the past.
+	it('sends no date for a draft', async () => {
+		const body = await run({ channelId: 'c1', type: 'draft', content: 'Later' });
+		expect(body.type).toBe('draft');
+		expect(body).not.toHaveProperty('date');
+	});
+
+	it('sends the moment of the call for « Now »', async () => {
+		const body = await run({ channelId: 'c1', type: 'now', content: 'Live' });
+		expect(typeof body.date).toBe('string');
+	});
+});
+
 describe('Get Posts', () => {
 	const run = async (params: Record<string, unknown>) => {
 		const httpRequestWithAuthentication = jest.fn().mockResolvedValue({ posts: [] });
