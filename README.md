@@ -23,7 +23,10 @@ default (the install answers "is not vetted for installation"): start n8n with
 
 ## Compatibility
 
-Built and tested against n8n 2.x (`n8n-workflow` 2.x). Requires Node.js 20.15
+Works on n8n 2.x and 3.x. Version 0.5.0 was installed from npm and run on
+n8n 3.5.6 (credential test, actions, Trigger with signed deliveries); the
+package is checked with the n8n 3 toolchain (`@n8n/node-cli` 1.5,
+`n8n-workflow` 3.x, `@n8n/scan-community-package` 1.x). Requires Node.js 20.15
 or later.
 
 ## Authentication
@@ -65,7 +68,7 @@ output to **Media**:
 ```
 
 **React to what happens on your accounts.** Add a **Nadia Trigger**, tick the
-events you want, and activate the workflow. Each delivery is one item: the
+events you want, and publish (activate) the workflow. Each delivery is one item: the
 envelope described under [Trigger](#trigger), with the event payload in
 `$json.data`.
 

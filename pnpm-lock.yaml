@@ -17,8 +17,8 @@ importers:
   .:
     devDependencies:
       '@n8n/node-cli':
-        specifier: 0.52.0
-        version: 0.52.0(@browserbasehq/sdk@2.31.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.64.1)(deepmerge@4.3.1)(dotenv@16.6.1)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(zod@3.25.76))(@ibm-cloud/watsonx-ai@1.7.16)(@typescript-eslint/parser@8.70.0(eslint@9.29.0)(typescript@5.5.4))(@typescript-eslint/utils@8.75.0(eslint@9.29.0)(typescript@5.5.4))(eslint@9.29.0)(ibm-cloud-sdk-core@5.9.1)(ignore@7.0.17)(jsonwebtoken@9.0.3)(n8n-workflow@3.5.3(zod@3.25.76))(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(playwright@1.64.1)(typescript@5.5.4)(ws@8.23.2)
+        specifier: 1.5.5
+        version: 1.5.5(@browserbasehq/sdk@2.31.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.64.1)(deepmerge@4.3.1)(dotenv@16.6.1)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(zod@3.25.76))(@ibm-cloud/watsonx-ai@1.7.16)(@typescript-eslint/parser@8.70.0(eslint@9.29.0)(typescript@5.5.4))(@typescript-eslint/utils@8.75.0(eslint@9.29.0)(typescript@5.5.4))(eslint@9.29.0)(ibm-cloud-sdk-core@5.9.1)(ignore@7.0.17)(jsonwebtoken@9.0.3)(n8n-workflow@3.5.3(zod@3.25.76))(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(playwright@1.64.1)(typescript@5.5.4)(ws@8.23.2)
       '@types/jest':
         specifier: ^29.5.12
         version: 29.5.14
@@ -51,6 +51,10 @@ importers:
         version: 5.5.4
 
 packages:
+
+  '@ai-sdk/provider@4.0.40':
+    resolution: {integrity: sha512-NtOF+ZFG6L1LIADoPAWy3yKMJgUOMlnB26eF/Qo9G5rMT6QkorqjJ03jX+i0t0Qm8fpC6ZkL7cInn92r6cmngA==}
+    engines: {node: '>=22'}
 
   '@anthropic-ai/sdk@0.27.3':
     resolution: {integrity: sha512-IjLt0gd3L4jlOfilxVXTifn42FnVffMgDC04RJK1KDZpmkBWLv0XC92MVVmkxrFZNS/7l3xWgP/I3nqtX1sQHw==}
@@ -433,15 +437,6 @@ packages:
 
   '@jitl/quickjs-ffi-types@0.32.0':
     resolution: {integrity: sha512-v9T+GQpmk43VDJ7d72sf0Nexhk+ArvtUihW27dy7lqAl0zBObFKtSBBIm5RBjwIhE8VwsPPm9PNuvPvNqLWUEg==}
-
-  '@jitl/quickjs-wasmfile-debug-asyncify@0.32.0':
-    resolution: {integrity: sha512-EX8zbXwGqCgAE764M+qvkHtyXDi/FUoMBea0JnES7vCM3P7a2+EOZOjGv85wtZ2sJhI1oJ+nekmqpOODFDY+hw==}
-
-  '@jitl/quickjs-wasmfile-debug-sync@0.32.0':
-    resolution: {integrity: sha512-LeYWrPGC1uNCTBWvibo3ZLJj0CSVNYUXvJpXMCmuQ5Sap2cCACc3uvGvYV4homHHBAzfw5akoTqMMS4YFRtw+Q==}
-
-  '@jitl/quickjs-wasmfile-release-asyncify@0.32.0':
-    resolution: {integrity: sha512-3oSwPfja12ICz4aIblB58cuY8JlEq5Txt8Cut4VLo+LH47QN+mzCnSgnbB03hWzg1LBcc+VyyI9UOag7a1NF+Q==}
 
   '@jitl/quickjs-wasmfile-release-sync@0.32.0':
     resolution: {integrity: sha512-BKNDI/TPBfGlLNGYpLrhcDGXmIk4xHm4MRAisOBnOzpXVn9HZWsfmMAc9WMBrAHjvvds6HOikKeaOBKdPdpVrg==}
@@ -906,76 +901,66 @@ packages:
   '@marijn/find-cluster-break@1.0.4':
     resolution: {integrity: sha512-Wy0V7+SGUjnF9/TkiM1hKVDPj7jKXduPNboMVtHTA8dySMURWqfg/JZ9E2Sq8JgSJmkl7k7Qe9FLeMSrSraWmQ==}
 
-  '@n8n/ai-node-sdk@0.33.0':
-    resolution: {integrity: sha512-hryxQhVt3iipqV6bEiCaVwYTiVpM7l6CaUfAD8x/V3qoNtivPTHZwHExJpKFNjw/4seVpaqa574Dkq0M2X81OQ==}
+  '@n8n/ai-node-sdk@1.5.5':
+    resolution: {integrity: sha512-GUjgnO/jRm3n2IdZgW5KAqgzX5L1CwMYCNK3cZKMwNIAgTFhtgrjdcPEfufAgb2RyWVoyZDAJVgFTTmITNeHgg==}
 
-  '@n8n/ai-utilities@0.36.0':
-    resolution: {integrity: sha512-k43gaWbCpcUcLMeORhHxm21KP5t3lB7XzIniWeZky/9R35TJWWDmJMf+ULZg0fbe3bFMn4nKSx2dOhXtOlhJMw==}
+  '@n8n/ai-utilities@1.5.5':
+    resolution: {integrity: sha512-sF190AIEJnaz+OUIji3MjWF3YsqkjMCar2r+UpQR6sdZJ0tvxRRvJOYqLHKvxHRuQfDO+erRTIC0Fdy/qufg5Q==}
 
-  '@n8n/api-types@1.43.0':
-    resolution: {integrity: sha512-6VoagUFvI45mhNNromnked/kofpOgU++AsOD7IslmFvmkM38Nv2aBjQgNuRCx0O43YJATZCbdJ9j5jcub1oZMQ==}
+  '@n8n/api-types@2.5.4':
+    resolution: {integrity: sha512-K5PYvi18rWjnclXLqIyWiMjeVeCs0BJ2qvwoY5hUTxyi5b1QhX5dql7zF4oAB+BFStuLlI1viXZwZRC67b/SBQ==}
     peerDependencies:
       zod: 3.25.76
 
-  '@n8n/backend-common@1.43.0':
-    resolution: {integrity: sha512-j2T6wx6Bv1BIy2ejkqDB+5lsoep3HzBHrxy2Isq/X/ZsdA9MzNI6Bd5Ug2DBVHst8hOxV6EFIj2qYxnfsy3vuw==}
+  '@n8n/backend-common@2.5.4':
+    resolution: {integrity: sha512-sBp/25xiEdBTPS9od+rdE2hARPEiPAH/p3IFeOPdjMnzpB1IgYuu8g1BCYTV1m37VBpRuYv0+XjiC68XrTcQJw==}
 
-  '@n8n/backend-network@1.17.0':
-    resolution: {integrity: sha512-sBpxb1GeT+2K6MeEEUGf9vFVCjhlYSlcqUtxRp3cAJEkjd7yTI7fgNcjfHazexIxNbBNwny2F7qGpNh/7rTVKA==}
+  '@n8n/backend-network@2.5.5':
+    resolution: {integrity: sha512-lTkGttGh5bTzT1vOHLOq5wdTqu11qyz+Z3ixyGSAA+cWGQ0lAeQ05xoZInetWkLrgipjE8RdnwD8ktgksfOpkg==}
 
-  '@n8n/config@2.41.0':
-    resolution: {integrity: sha512-zbQMreXIln8tGG8TWYAGys5gbMaIFxC/FC2eMX9NjM2uB2XtkjuzSHtCWm1iFd74VfmogcyaRO1XsYSXPnybWg==}
-
-  '@n8n/constants@0.41.0':
-    resolution: {integrity: sha512-ej5n2dTqbQVxB/BbX4I7v20+wdAA5G3hLSGWTUawCfc5SwTVJM8hnBHQx5uemm7y4boFNk50h0XnD/WgBhM7yA==}
+  '@n8n/config@3.5.2':
+    resolution: {integrity: sha512-yk5qpZNXEB1kjSMMXaSoo7YPZZKYv1eCnayxAZuX6Q3k09U14YahtAiGcKDYKNklJOKpfr+ExiHgO10r/cAS3g==}
 
   '@n8n/constants@1.4.0':
     resolution: {integrity: sha512-lxBJ4eBAdcyJ6kKKA79zf5cqmHgWPwo5Cp+9MigE43kAusntJCjZ1S+JF0CUKAioqVrdS/rfs/G+ki9IX7ZZug==}
 
-  '@n8n/decorators@1.43.0':
-    resolution: {integrity: sha512-SRwTSk8NRcLLnY89ph9/1HfCNbrRwyqUIxnqulOFhkIDwWGtU27TKCwR20oo0dfhjflnmWOZ2bRevWY9N0gy/Q==}
+  '@n8n/decorators@2.5.4':
+    resolution: {integrity: sha512-O30w3Hb9Wxt8OPTW1oyUI0hb82h2mJPF852g/uPR1NbkNGt9D/trzKCaYKy6gh1kWqGzMZtwoyuPTbMParT1CA==}
 
-  '@n8n/di@0.17.0':
-    resolution: {integrity: sha512-SUs8lp43QD9anRspXswYxoX8EbvdMpwIWYWoBbvw2Mf2CWymFZKSf/Gjo34KATvJLuKhkmv23dM1ntdsY48Wjg==}
-
-  '@n8n/errors@0.15.0':
-    resolution: {integrity: sha512-hLg8/m2Ohs8yTUUh+1UuFFC1+Q4j06HolSoWRQIIobyf9T40xoG5beltEFYrij/psl2Lub41SVV2QTzPROiEOg==}
+  '@n8n/di@1.4.0':
+    resolution: {integrity: sha512-iYaPbpcc8lZ1COfwICoIvrCQ6aJyJxPhZXxngUFSIBa1XSY0XL0pR9mWfK580CCSMReixds3uq1m5K2xuodxtg==}
 
   '@n8n/errors@1.4.0':
     resolution: {integrity: sha512-aWh67kHcZxYEKsDlfiovQMDKqUvWo6D6s1UKGscWv12/hCKolGGsXiryoozmIkJyMh5zyw631O+xsp6ZjEa+rg==}
 
-  '@n8n/eslint-plugin-community-nodes@0.35.0':
-    resolution: {integrity: sha512-AJ0ss/StzzFwaCSs15JbG3wGVHJLc9yExhh27g0cS+2jg1lFw60zCyG+N7SDqZv+uJtIfjUtNrSOQtIFNd657w==}
+  '@n8n/eslint-plugin-community-nodes@1.5.1':
+    resolution: {integrity: sha512-4Kmj4IQQCcuGNmXhue2Zm42I9BvRSxzNQVdvEmAIF8fpTpHxcjR8gFD/NU2MU7gtnQhbfrluN92xq67L/BOJaw==}
     peerDependencies:
       eslint: 9.29.0
-      n8n-workflow: '>=2'
-
-  '@n8n/expression-runtime@0.34.0':
-    resolution: {integrity: sha512-riPcVPZUM9nMZ4xo0FVM5kzoiA0pOyUJCKCN620JjyunxWqMfyDKuBUho5a7OnImRvlivNbZNpuLLxVPUgKsrA==}
+      n8n-workflow: ^2.36.0 || ^3.0.0
 
   '@n8n/expression-runtime@1.5.3':
     resolution: {integrity: sha512-JH6c+BTXv5EFtvB7kOoAuFtob/bWIOm+HYyVF5McUDl+hlF6PXe9Bu7RBtIgUSFXpCACODki4cRhOEUzNTxeSA==}
 
-  '@n8n/node-cli@0.52.0':
-    resolution: {integrity: sha512-f1sw4dMRWdOeERTG9rl1AMDJpYpps3NjEnD0ih6x4bswq8W6mmKdPPtrrSrc5VjtD8LCW1KEAR1GCVxH/TNarg==}
+  '@n8n/inbound-auth@1.5.3':
+    resolution: {integrity: sha512-H/8mgJX1kKgW6NqH5L1grbS0/4/HrijdHFG+zQ8izItsZnjKvmaBF16t0tS4ZJYY4lgQbHu4gnEHhkufpHVMlQ==}
+    peerDependencies:
+      zod: 3.25.76
+
+  '@n8n/node-cli@1.5.5':
+    resolution: {integrity: sha512-hAEb+r4KWgO72M1aA1Ka7dpMaK7u4sFH3qWtbiXQHdAhaQSmidOK2GooqoBPG5OjYOGfpzSk7R2wj8SUIvJ4qA==}
     hasBin: true
     peerDependencies:
       eslint: '>= 9'
 
-  '@n8n/permissions@0.80.0':
-    resolution: {integrity: sha512-DfIKgs9iy214K7NJlEVoFiVVGqD+t+oVCFElBRNS8z9M58m6xZ4hY0KlyRfoDnkbluK/U18+095+PBX8J8TVYA==}
-
-  '@n8n/tournament@1.14.0':
-    resolution: {integrity: sha512-PvK8af1onivDg/FQHB35FLdE9QyvouFI0lDPEEce40aQ51ZXhJguPBfgfYSPaSsCV0zMl9yLy8uqU6euy8N8TQ==}
+  '@n8n/permissions@1.5.0':
+    resolution: {integrity: sha512-ibv41rGnjz0iR8O32sHZfT6Ucu0I+bOa9qh5Sr5cSlG26rHvNfV4pZPV6eweRGtO8EYkOOf+M/Oz13hjrGZA3g==}
 
   '@n8n/tournament@2.5.1':
     resolution: {integrity: sha512-Jf/swihzuBLRPq8jdDyUgI9lJw3r/DV1dz6KhXuQYIJTXf4aNjz3c5vvzDrGD5b/DBMY8WQ0eJP5owk7j60KOg==}
 
-  '@n8n/typescript-config@1.12.0':
-    resolution: {integrity: sha512-WlUZSQZIjBH1LZNGstyqJ9TrjWJDLKtgmrwCly43h678rfoACbMfIuWmaehglZZ+Ohuh+ZWMBpJwCa0Pqzcd5w==}
-
-  '@n8n/utils@1.50.0':
-    resolution: {integrity: sha512-EtAHz7mNh65Bi7TrXYa1eO9u2j00ka5tecaqSRXwWB6fdI9Ky4geMINUGKcIeFkEzCSgL7UBOXEfgH4sAaQ/aQ==}
+  '@n8n/typescript-config@2.4.0':
+    resolution: {integrity: sha512-53pPeEfATsNCT3zBXiVijPWBq5s13JCX+c97mrTqf6l8PMLo1xF0fJgfo8wA0WHO0S+kAlqdP5lVIJQOqV0LLA==}
 
   '@n8n/utils@2.5.1':
     resolution: {integrity: sha512-Chvf6//dZVTvomQjwtJYJAfZzOMVFtHlsOhbH6uEtYq/xvng+IJS0CxHDx6ec2PksnEm4ewvUXHnGo9Wy9lIBw==}
@@ -1534,6 +1519,9 @@ packages:
   bl@5.1.0:
     resolution: {integrity: sha512-tv1ZJHLfTDnXE6tMHv73YgSJaWR2AFuPwMntBe7XL/GBFHnT0CLnsHMogfk5+GzCDC5ZWarSCYaIGATZt9dNsQ==}
 
+  boolbase@1.0.0:
+    resolution: {integrity: sha512-JZOSA7Mo9sNGB8+UjSgzdLtokWAky1zbztM3WRLCbZ70/3cTANmQmOdR7y2g+J0e2WXywy1yS468tY+IruqEww==}
+
   brace-expansion@1.1.22:
     resolution: {integrity: sha512-CKLDTuSsN0+r1ThM0WkzzBI7dnPI6xEGfa/JnVYIK9JNBA1N1NyPwXVHor//NKD/y3sDxp764sZdLhFK7pH8XQ==}
 
@@ -1723,8 +1711,19 @@ packages:
   crypt@0.0.2:
     resolution: {integrity: sha512-mCxBlsHFYh9C+HVpiEacem8FEBnMXgU9gy4zmNC+SXAZNB/1idgp/aulFJ4FgCi7GPEVbfyng092GqL2k2rmow==}
 
+  css-select@6.0.0:
+    resolution: {integrity: sha512-rZZVSLle8v0+EY8QAkDWrKhpgt6SA5OtHsgBnsj6ZaLb5dmDVOWUDtQitd9ydxxvEjhewNudS6eTVU7uOyzvXw==}
+
+  css-what@7.0.0:
+    resolution: {integrity: sha512-wD5oz5xibMOPHzy13CyGmogB3phdvcDaB5t0W/Nr5Z2O/agcB8YwOz6e2Lsp10pNDzBoDO9nVa3RGs/2BttpHQ==}
+    engines: {node: '>= 6'}
+
   cssfilter@0.0.10:
     resolution: {integrity: sha512-FAaLDaplstoRsDR8XGYH51znUN0UY7nMc6Z9/fvE8EXGwvJE9hu7W2vHwx1+bd6gCYnln9nLbzxFTrcO9YQDZw==}
+
+  culori@4.0.2:
+    resolution: {integrity: sha512-1+BhOB8ahCn4O0cep0Sh2l9KCOfOdY+BXJnKMHFFzDEouSr/el18QwXEMRlOj9UY5nCeA8UN3a/82rUWRBeyBw==}
+    engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
   debug@4.4.3:
     resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
@@ -1774,6 +1773,19 @@ packages:
     resolution: {integrity: sha512-EjePK1srD3P08o2j4f0ExnylqRs5B9tJjcp9t1krH2qRi8CCdsYfwe9JgSLurFBWwq4uOlipzfk5fHNvwFKr8Q==}
     engines: {node: ^14.15.0 || ^16.10.0 || >=18.0.0}
 
+  dom-serializer@2.0.0:
+    resolution: {integrity: sha512-wIkAryiqt/nV5EQKqQpo3SToSOV9J0DnbJqwK7Wv/Trc92zIAYZ4FlMu+JPFW1DfGFt81ZTCGgDEabffXeLyJg==}
+
+  domelementtype@2.3.0:
+    resolution: {integrity: sha512-OLETBj6w0OsagBwdXnPdN0cnMfF9opN69co+7ZrbfPGrdpPVNBUj02spi6B1N7wChLQiPn4CSH/zJvXw56gmHw==}
+
+  domhandler@5.0.3:
+    resolution: {integrity: sha512-cgwlv/1iFQiFnU96XXgROh8xTeetsnJiDsTc7TYCLFd9+/WNkIqPTxiM/8pSd8VIrhXGTf1Ny1q1hquVqDJB5w==}
+    engines: {node: '>= 4'}
+
+  domutils@3.2.2:
+    resolution: {integrity: sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw==}
+
   dotenv@16.6.1:
     resolution: {integrity: sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==}
     engines: {node: '>=12'}
@@ -1809,6 +1821,10 @@ packages:
 
   end-of-stream@1.4.5:
     resolution: {integrity: sha512-ooEGc6HP26xXq/N+GCGOT0JKCLDGrq2bQUZrQ7gyrJiZANJ/8YDTxTpQBXGMn+WbIQXNVpyWymm7KYVICQnyOg==}
+
+  entities@4.5.0:
+    resolution: {integrity: sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw==}
+    engines: {node: '>=0.12'}
 
   error-ex@1.3.4:
     resolution: {integrity: sha512-sqQamAnR14VgCr1A618A3sGrygcpK+HEbenA/HiEAkkUwcZIIB/tgWqHFxWgOyDh4nB4JCRimh79dR5Ywc9MDQ==}
@@ -1885,9 +1901,14 @@ packages:
       eslint-import-resolver-node:
         optional: true
 
-  eslint-plugin-n8n-nodes-base@1.16.7:
-    resolution: {integrity: sha512-lKo+stn4t2jXX/ZdmJv2ClUQnRZLwSOyqfqsYgD6I/wYwy9bqA6mna4CEzdQNFVg5f3/RODpd/JQMiITARY92g==}
+  eslint-plugin-local@1.0.0:
+    resolution: {integrity: sha512-bcwcQnKL/Iw5Vi/F2lG1he5oKD2OGjhsLmrcctkWrWq5TujgiaYb0cj3pZgr3XI54inNVnneOFdAx1daLoYLJQ==}
+
+  eslint-plugin-n8n-nodes-base@2.0.0:
+    resolution: {integrity: sha512-S9ot1KzqSEN6bYyHjVE+8MrzxvnAxZRL2zEcM+ubtht2wv5OO2rQURwJ1f6vetOgMjOTPVv+B9Z5deHfe8CADw==}
     engines: {node: '>=20.15', pnpm: '>=9.6'}
+    peerDependencies:
+      eslint: '>=8.40'
 
   eslint-scope@8.4.0:
     resolution: {integrity: sha512-sNXOfKCn74rt8RICKMvJS7XKV/Xk9kA7DyJr8mJik3S7Cwgy3qlkkmyS2uQB3jiJg6VNdZd/pDBJu0nvG2NlTg==}
@@ -2873,11 +2894,6 @@ packages:
     resolution: {integrity: sha512-32GSKM3Wyc8dg/p39lWPKYu8zci9mJFzV1Np9Of0ZEpe6Fhssn/FbI7ywAMd40uX+p3ZKh3T5EeCFv81qS3HmQ==}
     engines: {node: '>= 10.13.0'}
 
-  n8n-workflow@2.43.0:
-    resolution: {integrity: sha512-JWsdmng51sekiIfjQQWSwqYklhZH1q5idH+qHjsgDOhgL/V/sWaEBRMdeshXMl4yld6EwA/+R7Xm3InyuGbGlA==}
-    peerDependencies:
-      zod: 3.25.76
-
   n8n-workflow@3.5.3:
     resolution: {integrity: sha512-hvczdFFQt3TRcAJiUf5ORh4MgxEWLmqtY4W9EvUWoq1KDWI9uvhn0AjKO18wY8Q0EdTXOCNuJW4MpZAsWRxViA==}
     peerDependencies:
@@ -2888,6 +2904,11 @@ packages:
 
   nanoid@3.3.18:
     resolution: {integrity: sha512-DTg4MJbGMWkfi6VZFdNt2/caMbQy4Ou+Op/hJQvGEWcnVfoA1QA+xzRKAzw9jD6+GVOOeYr/mIcuDSdug6F6+w==}
+    engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
+    hasBin: true
+
+  nanoid@3.3.20:
+    resolution: {integrity: sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==}
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
     hasBin: true
 
@@ -2941,6 +2962,9 @@ packages:
   npm-run-path@4.0.1:
     resolution: {integrity: sha512-S48WzZW777zhNIrn7gxOlISNAqi9ZC/uQFnRdbeIHhZhCA6UqpkOT8T1G7BvfdgP4Er8gF4sUbaS0i7QvIfCWw==}
     engines: {node: '>=8'}
+
+  nth-check@2.1.1:
+    resolution: {integrity: sha512-lqjrjmaOoAnWfMmBPL+XNnynZh2+swxiX3WUE0s4yEHI6m+AwrK2UZOimIRl3X/4QctVqS8AiZjFqyOGrMXb/w==}
 
   object-inspect@1.14.0:
     resolution: {integrity: sha512-IVgHNlp/jwQX271+Xzoq9LZNTWXxZK+cEOrGBOBxXNbn7fapnZ+Ts6TVMgNOuAezwG2wdtnMX97tTPK6VEnuOQ==}
@@ -3151,6 +3175,10 @@ packages:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
     engines: {node: '>= 0.4'}
 
+  postcss@8.5.35:
+    resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
+    engines: {node: ^10 || ^12 || >=14}
+
   powershell-utils@0.1.0:
     resolution: {integrity: sha512-dM0jVuXJPsDN6DvRpea484tCUaMiXWjuCn++HGTqUWzGDjv5tZkEZldAJ/UMlqRYGFrD/etByo4/xOuC/snX2A==}
     engines: {node: '>=20'}
@@ -3200,10 +3228,6 @@ packages:
 
   quickjs-emscripten-core@0.32.0:
     resolution: {integrity: sha512-QFnPfjFey8EqknSrSxe1hZrf1/8z7/6s1QzGOmKo6++02r7QRRX7ZoyNaZh7JuVjWsVW87KnQrbZqnHkOAzUyg==}
-
-  quickjs-emscripten@0.32.0:
-    resolution: {integrity: sha512-So0Sqw869y/S2oE3Nuc0uT3Dhqgvsj8FSrwBdsuTosVsG8ME5/OcudU1GxsrIFdFABgy17GHnTVO9TYV/bLQcA==}
-    engines: {node: '>=16.0.0'}
 
   react-is@18.3.1:
     resolution: {integrity: sha512-/LLMVyas0ljjAtoYiPqYiL8VWXzUUdThrmU5+n20DZv+a+ClRoevUzw5JxU+Ieh5/c87ytoTBV9G1FiKfNJdmg==}
@@ -3314,6 +3338,10 @@ packages:
     resolution: {integrity: sha512-42tBVwLWnaQvW5zc4HbZrTuWccECCZfBi92FDuwtqxasH+JbPB3/FOKb1m222K42R4WxuxzzMsTswfzgtSu64Q==}
     engines: {node: '>=11.0.0'}
 
+  saxes@6.0.0:
+    resolution: {integrity: sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==}
+    engines: {node: '>=v12.22.7'}
+
   semver-greatest-satisfied-range@2.0.0:
     resolution: {integrity: sha512-lH3f6kMbwyANB7HuOWRMlLCa2itaCrZJ+SAqqkSZrZKO/cAsk2EOyaKHUtNkVLFyFW9pct22SFesFp3Z7zpA0g==}
     engines: {node: '>= 10.13.0'}
@@ -3372,6 +3400,10 @@ packages:
   slash@3.0.0:
     resolution: {integrity: sha512-g9Q1haeby36OSStwb4ntCGGGaKsaVSjQ68fBxoQcutl5fS1vuY18H3wSt3jFyFtrkx+Kz0V1G85A4MyAdDMi2Q==}
     engines: {node: '>=8'}
+
+  source-map-js@1.3.0:
+    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
+    engines: {node: '>=6.0.0'}
 
   source-map-support@0.5.13:
     resolution: {integrity: sha512-SHSKFHadjVA5oR4PPqhtAVdcBWwRYVd6g6cAXnIbRiIwc2EhPrTuKUBdSLvlEKyIP3GCf89fltvcZiP9MMFA1w==}
@@ -3776,6 +3808,9 @@ packages:
     resolution: {integrity: sha512-fDlsI/kFEx7gLvbecc0/ohLG50fugQp8ryHzMTuW9vSa1GJ0XYWKnhsUx7oie3G98+r56aTQIUB4kht42R3JvA==}
     engines: {node: '>=4.0'}
 
+  xmlchars@2.2.0:
+    resolution: {integrity: sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==}
+
   xss@1.0.15:
     resolution: {integrity: sha512-FVdlVVC67WOIPvfOwhoMETV72f6GbW7aOabBC3WxN/oUdoEMDyLz4OgRv5/gck2ZeNqEQu+Tb0kloovXOfpYVg==}
     engines: {node: '>= 0.10.0'}
@@ -3827,6 +3862,10 @@ packages:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
 snapshots:
+
+  '@ai-sdk/provider@4.0.40':
+    dependencies:
+      json-schema: 0.4.0
 
   '@anthropic-ai/sdk@0.27.3':
     dependencies:
@@ -4068,13 +4107,13 @@ snapshots:
 
   '@clack/core@0.5.0':
     dependencies:
-      picocolors: 1.0.1
+      picocolors: 1.1.1
       sisteransi: 1.0.5
 
   '@clack/prompts@0.11.0':
     dependencies:
       '@clack/core': 0.5.0
-      picocolors: 1.0.1
+      picocolors: 1.1.1
       sisteransi: 1.0.5
 
   '@codemirror/autocomplete@6.20.0':
@@ -4372,18 +4411,6 @@ snapshots:
 
   '@jitl/quickjs-ffi-types@0.32.0': {}
 
-  '@jitl/quickjs-wasmfile-debug-asyncify@0.32.0':
-    dependencies:
-      '@jitl/quickjs-ffi-types': 0.32.0
-
-  '@jitl/quickjs-wasmfile-debug-sync@0.32.0':
-    dependencies:
-      '@jitl/quickjs-ffi-types': 0.32.0
-
-  '@jitl/quickjs-wasmfile-release-asyncify@0.32.0':
-    dependencies:
-      '@jitl/quickjs-ffi-types': 0.32.0
-
   '@jitl/quickjs-wasmfile-release-sync@0.32.0':
     dependencies:
       '@jitl/quickjs-ffi-types': 0.32.0
@@ -4548,9 +4575,9 @@ snapshots:
 
   '@marijn/find-cluster-break@1.0.4': {}
 
-  '@n8n/ai-node-sdk@0.33.0(@browserbasehq/sdk@2.31.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.64.1)(deepmerge@4.3.1)(dotenv@16.6.1)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(zod@3.25.76))(@ibm-cloud/watsonx-ai@1.7.16)(ibm-cloud-sdk-core@5.9.1)(ignore@7.0.17)(jsonwebtoken@9.0.3)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(playwright@1.64.1)(ws@8.23.2)':
+  '@n8n/ai-node-sdk@1.5.5(@browserbasehq/sdk@2.31.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.64.1)(deepmerge@4.3.1)(dotenv@16.6.1)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(zod@3.25.76))(@ibm-cloud/watsonx-ai@1.7.16)(ibm-cloud-sdk-core@5.9.1)(ignore@7.0.17)(jsonwebtoken@9.0.3)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(playwright@1.64.1)(ws@8.23.2)':
     dependencies:
-      '@n8n/ai-utilities': 0.36.0(@browserbasehq/sdk@2.31.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.64.1)(deepmerge@4.3.1)(dotenv@16.6.1)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(zod@3.25.76))(@ibm-cloud/watsonx-ai@1.7.16)(ibm-cloud-sdk-core@5.9.1)(ignore@7.0.17)(jsonwebtoken@9.0.3)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(playwright@1.64.1)(ws@8.23.2)
+      '@n8n/ai-utilities': 1.5.5(@browserbasehq/sdk@2.31.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.64.1)(deepmerge@4.3.1)(dotenv@16.6.1)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(zod@3.25.76))(@ibm-cloud/watsonx-ai@1.7.16)(ibm-cloud-sdk-core@5.9.1)(ignore@7.0.17)(jsonwebtoken@9.0.3)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(playwright@1.64.1)(ws@8.23.2)
     transitivePeerDependencies:
       - '@arcjet/redact'
       - '@aws-crypto/sha256-js'
@@ -4683,22 +4710,24 @@ snapshots:
       - ws
       - youtubei.js
 
-  '@n8n/ai-utilities@0.36.0(@browserbasehq/sdk@2.31.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.64.1)(deepmerge@4.3.1)(dotenv@16.6.1)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(zod@3.25.76))(@ibm-cloud/watsonx-ai@1.7.16)(ibm-cloud-sdk-core@5.9.1)(ignore@7.0.17)(jsonwebtoken@9.0.3)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(playwright@1.64.1)(ws@8.23.2)':
+  '@n8n/ai-utilities@1.5.5(@browserbasehq/sdk@2.31.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.64.1)(deepmerge@4.3.1)(dotenv@16.6.1)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(zod@3.25.76))(@ibm-cloud/watsonx-ai@1.7.16)(ibm-cloud-sdk-core@5.9.1)(ignore@7.0.17)(jsonwebtoken@9.0.3)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(playwright@1.64.1)(ws@8.23.2)':
     dependencies:
+      '@ai-sdk/provider': 4.0.40
       '@langchain/classic': 1.0.27(@langchain/core@1.2.8(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(ws@8.23.2))(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(ws@8.23.2)
       '@langchain/community': 1.1.27(@browserbasehq/sdk@2.31.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.64.1)(deepmerge@4.3.1)(dotenv@16.6.1)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(zod@3.25.76))(@ibm-cloud/watsonx-ai@1.7.16)(@langchain/core@1.2.8(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(ws@8.23.2))(ibm-cloud-sdk-core@5.9.1)(ignore@7.0.17)(jsonwebtoken@9.0.3)(lodash@4.18.1)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(pdf-parse@2.4.5)(playwright@1.64.1)(ws@8.23.2)
       '@langchain/core': 1.2.8(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(ws@8.23.2)
       '@langchain/openai': 1.4.4(@langchain/core@1.2.8(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(ws@8.23.2))(ws@8.23.2)
       '@langchain/textsplitters': 1.0.1(@langchain/core@1.2.8(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(ws@8.23.2))
-      '@n8n/api-types': 1.43.0(zod@3.25.76)
-      '@n8n/backend-network': 1.17.0
-      '@n8n/typescript-config': 1.12.0
-      '@n8n/utils': 1.50.0
+      '@n8n/api-types': 2.5.4(zod@3.25.76)
+      '@n8n/backend-network': 2.5.5
+      '@n8n/errors': 1.4.0
+      '@n8n/typescript-config': 2.4.0
+      '@n8n/utils': 2.5.1
       '@thednp/dommatrix': 3.1.7
       js-tiktoken: 1.0.21
       langchain: 1.2.30(@langchain/core@1.2.8(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(ws@8.23.2))(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(ws@8.23.2)
       lodash: 4.18.1
-      n8n-workflow: 2.43.0(zod@3.25.76)
+      n8n-workflow: 3.5.3(zod@3.25.76)
       pdf-parse: 2.4.5
       tmp-promise: 3.0.3
       undici: 7.30.5
@@ -4836,12 +4865,14 @@ snapshots:
       - ws
       - youtubei.js
 
-  '@n8n/api-types@1.43.0(zod@3.25.76)':
+  '@n8n/api-types@2.5.4(zod@3.25.76)':
     dependencies:
       '@asteasolutions/zod-to-openapi': 7.3.4(zod@3.25.76)
-      '@n8n/permissions': 0.80.0
+      '@n8n/inbound-auth': 1.5.3(zod@3.25.76)
+      '@n8n/permissions': 1.5.0
+      '@n8n/utils': 2.5.1
       '@n8n_io/ai-assistant-sdk': 1.27.0
-      n8n-workflow: 2.43.0(zod@3.25.76)
+      n8n-workflow: 3.5.3(zod@3.25.76)
       validator: 13.15.26
       xss: 1.0.15
       zod: 3.25.76
@@ -4849,17 +4880,18 @@ snapshots:
       - debug
       - supports-color
 
-  '@n8n/backend-common@1.43.0(zod@3.25.76)':
+  '@n8n/backend-common@2.5.4(zod@3.25.76)':
     dependencies:
-      '@n8n/config': 2.41.0
-      '@n8n/constants': 0.41.0
-      '@n8n/decorators': 1.43.0(zod@3.25.76)
-      '@n8n/di': 0.17.0
-      '@n8n/utils': 1.50.0
+      '@n8n/config': 3.5.2
+      '@n8n/constants': 1.4.0
+      '@n8n/decorators': 2.5.4(zod@3.25.76)
+      '@n8n/di': 1.4.0
+      '@n8n/errors': 1.4.0
+      '@n8n/utils': 2.5.1
       callsites: 3.1.0
       flatted: 3.4.2
       logform: 2.6.1
-      n8n-workflow: 2.43.0(zod@3.25.76)
+      n8n-workflow: 3.5.3(zod@3.25.76)
       picocolors: 1.0.1
       stream-json: 1.9.1
       winston: 3.14.2
@@ -4869,20 +4901,21 @@ snapshots:
       - supports-color
       - zod
 
-  '@n8n/backend-network@1.17.0':
+  '@n8n/backend-network@2.5.5':
     dependencies:
-      '@n8n/backend-common': 1.43.0(zod@3.25.76)
-      '@n8n/config': 2.41.0
-      '@n8n/constants': 0.41.0
-      '@n8n/di': 0.17.0
-      '@n8n/utils': 1.50.0
+      '@n8n/backend-common': 2.5.4(zod@3.25.76)
+      '@n8n/config': 3.5.2
+      '@n8n/constants': 1.4.0
+      '@n8n/di': 1.4.0
+      '@n8n/errors': 1.4.0
+      '@n8n/utils': 2.5.1
       axios: 1.20.0(debug@4.4.3)
       cache-manager: 5.2.3
       form-data: 4.0.6
       http-proxy-agent: 7.0.2
       https-proxy-agent: 7.0.6
       iconv-lite: 0.6.3
-      n8n-workflow: 2.43.0(zod@3.25.76)
+      n8n-workflow: 3.5.3(zod@3.25.76)
       proxy-from-env: 1.1.0
       qs: 6.16.1
       undici: 7.30.5
@@ -4891,69 +4924,56 @@ snapshots:
       - debug
       - supports-color
 
-  '@n8n/config@2.41.0':
+  '@n8n/config@3.5.2':
     dependencies:
-      '@n8n/constants': 0.41.0
-      '@n8n/di': 0.17.0
+      '@n8n/constants': 1.4.0
+      '@n8n/di': 1.4.0
       reflect-metadata: 0.2.2
       zod: 3.25.76
 
-  '@n8n/constants@0.41.0': {}
-
   '@n8n/constants@1.4.0': {}
 
-  '@n8n/decorators@1.43.0(zod@3.25.76)':
+  '@n8n/decorators@2.5.4(zod@3.25.76)':
     dependencies:
-      '@n8n/api-types': 1.43.0(zod@3.25.76)
-      '@n8n/constants': 0.41.0
-      '@n8n/di': 0.17.0
-      '@n8n/permissions': 0.80.0
+      '@n8n/api-types': 2.5.4(zod@3.25.76)
+      '@n8n/constants': 1.4.0
+      '@n8n/di': 1.4.0
+      '@n8n/errors': 1.4.0
+      '@n8n/permissions': 1.5.0
       lodash: 4.18.1
-      n8n-workflow: 2.43.0(zod@3.25.76)
+      n8n-workflow: 3.5.3(zod@3.25.76)
     transitivePeerDependencies:
       - debug
       - supports-color
       - zod
 
-  '@n8n/di@0.17.0':
+  '@n8n/di@1.4.0':
     dependencies:
       reflect-metadata: 0.2.2
-
-  '@n8n/errors@0.15.0':
-    dependencies:
-      callsites: 3.1.0
 
   '@n8n/errors@1.4.0':
     dependencies:
       callsites: 3.1.0
 
-  '@n8n/eslint-plugin-community-nodes@0.35.0(eslint@9.29.0)(n8n-workflow@3.5.3(zod@3.25.76))(typescript@5.5.4)':
+  '@n8n/eslint-plugin-community-nodes@1.5.1(eslint@9.29.0)(n8n-workflow@3.5.3(zod@3.25.76))(typescript@5.5.4)':
     dependencies:
+      '@n8n/constants': 1.4.0
+      '@n8n/utils': 2.5.1
       '@typescript-eslint/typescript-estree': 8.70.0(typescript@5.5.4)
       '@typescript-eslint/utils': 8.70.0(eslint@9.29.0)(typescript@5.5.4)
+      change-case: 5.4.4
+      css-select: 6.0.0
+      culori: 4.0.2
+      domhandler: 5.0.3
       eslint: 9.29.0
       fastest-levenshtein: 1.0.16
       n8n-workflow: 3.5.3(zod@3.25.76)
+      pluralize: 8.0.0
+      postcss: 8.5.35
+      saxes: 6.0.0
     transitivePeerDependencies:
       - supports-color
       - typescript
-
-  '@n8n/expression-runtime@0.34.0':
-    dependencies:
-      '@n8n/errors': 0.15.0
-      '@n8n/tournament': 1.14.0
-      '@n8n/utils': 1.50.0
-      isolated-vm: 7.0.3
-      jmespath: 0.16.0
-      js-base64: 3.7.8
-      jssha: 3.3.1
-      lodash: 4.18.1
-      luxon: 3.7.2
-      md5: 2.3.0
-      quickjs-emscripten: 0.32.0
-      title-case: 3.0.3
-      transliteration: 2.3.5
-      zod: 3.25.76
 
   '@n8n/expression-runtime@1.5.3':
     dependencies:
@@ -4973,18 +4993,29 @@ snapshots:
       transliteration: 2.3.5
       zod: 3.25.76
 
-  '@n8n/node-cli@0.52.0(@browserbasehq/sdk@2.31.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.64.1)(deepmerge@4.3.1)(dotenv@16.6.1)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(zod@3.25.76))(@ibm-cloud/watsonx-ai@1.7.16)(@typescript-eslint/parser@8.70.0(eslint@9.29.0)(typescript@5.5.4))(@typescript-eslint/utils@8.75.0(eslint@9.29.0)(typescript@5.5.4))(eslint@9.29.0)(ibm-cloud-sdk-core@5.9.1)(ignore@7.0.17)(jsonwebtoken@9.0.3)(n8n-workflow@3.5.3(zod@3.25.76))(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(playwright@1.64.1)(typescript@5.5.4)(ws@8.23.2)':
+  '@n8n/inbound-auth@1.5.3(zod@3.25.76)':
+    dependencies:
+      '@n8n/errors': 1.4.0
+      '@n8n/permissions': 1.5.0
+      n8n-workflow: 3.5.3(zod@3.25.76)
+      zod: 3.25.76
+    transitivePeerDependencies:
+      - debug
+      - supports-color
+
+  '@n8n/node-cli@1.5.5(@browserbasehq/sdk@2.31.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.64.1)(deepmerge@4.3.1)(dotenv@16.6.1)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(zod@3.25.76))(@ibm-cloud/watsonx-ai@1.7.16)(@typescript-eslint/parser@8.70.0(eslint@9.29.0)(typescript@5.5.4))(@typescript-eslint/utils@8.75.0(eslint@9.29.0)(typescript@5.5.4))(eslint@9.29.0)(ibm-cloud-sdk-core@5.9.1)(ignore@7.0.17)(jsonwebtoken@9.0.3)(n8n-workflow@3.5.3(zod@3.25.76))(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(playwright@1.64.1)(typescript@5.5.4)(ws@8.23.2)':
     dependencies:
       '@clack/prompts': 0.11.0
       '@eslint/js': 9.39.5
-      '@n8n/ai-node-sdk': 0.33.0(@browserbasehq/sdk@2.31.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.64.1)(deepmerge@4.3.1)(dotenv@16.6.1)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(zod@3.25.76))(@ibm-cloud/watsonx-ai@1.7.16)(ibm-cloud-sdk-core@5.9.1)(ignore@7.0.17)(jsonwebtoken@9.0.3)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(playwright@1.64.1)(ws@8.23.2)
-      '@n8n/eslint-plugin-community-nodes': 0.35.0(eslint@9.29.0)(n8n-workflow@3.5.3(zod@3.25.76))(typescript@5.5.4)
+      '@n8n/ai-node-sdk': 1.5.5(@browserbasehq/sdk@2.31.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.64.1)(deepmerge@4.3.1)(dotenv@16.6.1)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(zod@3.25.76))(@ibm-cloud/watsonx-ai@1.7.16)(ibm-cloud-sdk-core@5.9.1)(ignore@7.0.17)(jsonwebtoken@9.0.3)(openai@6.49.0(ws@8.23.2)(zod@3.25.76))(playwright@1.64.1)(ws@8.23.2)
+      '@n8n/eslint-plugin-community-nodes': 1.5.1(eslint@9.29.0)(n8n-workflow@3.5.3(zod@3.25.76))(typescript@5.5.4)
+      '@n8n/utils': 2.5.1
       '@oclif/core': 4.14.0
       change-case: 5.4.4
       eslint: 9.29.0
       eslint-import-resolver-typescript: 4.4.6(@typescript-eslint/utils@8.75.0(eslint@9.29.0)(typescript@5.5.4))(eslint-plugin-import-x@4.20.1(@typescript-eslint/parser@8.70.0(eslint@9.29.0)(typescript@5.5.4))(@typescript-eslint/utils@8.75.0(eslint@9.29.0)(typescript@5.5.4))(eslint@9.29.0))(eslint@9.29.0)
       eslint-plugin-import-x: 4.20.1(@typescript-eslint/parser@8.70.0(eslint@9.29.0)(typescript@5.5.4))(@typescript-eslint/utils@8.75.0(eslint@9.29.0)(typescript@5.5.4))(eslint@9.29.0)
-      eslint-plugin-n8n-nodes-base: 1.16.7(eslint@9.29.0)(typescript@5.5.4)
+      eslint-plugin-n8n-nodes-base: 2.0.0(eslint@9.29.0)(typescript@5.5.4)
       fast-glob: 3.3.3
       handlebars: 4.7.10
       picocolors: 1.0.1
@@ -5131,15 +5162,9 @@ snapshots:
       - ws
       - youtubei.js
 
-  '@n8n/permissions@0.80.0':
+  '@n8n/permissions@1.5.0':
     dependencies:
       zod: 3.25.76
-
-  '@n8n/tournament@1.14.0':
-    dependencies:
-      ast-types: 0.16.1
-      esprima-next: 5.8.4
-      recast: 0.22.0
 
   '@n8n/tournament@2.5.1':
     dependencies:
@@ -5147,12 +5172,7 @@ snapshots:
       esprima-next: 5.8.4
       recast: 0.22.0
 
-  '@n8n/typescript-config@1.12.0': {}
-
-  '@n8n/utils@1.50.0':
-    dependencies:
-      '@n8n/constants': 0.41.0
-      nanoid: 3.3.18
+  '@n8n/typescript-config@2.4.0': {}
 
   '@n8n/utils@2.5.1':
     dependencies:
@@ -5380,8 +5400,8 @@ snapshots:
 
   '@typescript-eslint/project-service@8.70.0(typescript@5.5.4)':
     dependencies:
-      '@typescript-eslint/tsconfig-utils': 8.70.0(typescript@5.5.4)
-      '@typescript-eslint/types': 8.70.0
+      '@typescript-eslint/tsconfig-utils': 8.75.0(typescript@5.5.4)
+      '@typescript-eslint/types': 8.75.0
       debug: 4.4.3(supports-color@8.1.1)
       typescript: 5.5.4
     transitivePeerDependencies:
@@ -5747,6 +5767,8 @@ snapshots:
       inherits: 2.0.4
       readable-stream: 3.6.2
 
+  boolbase@1.0.0: {}
+
   brace-expansion@1.1.22:
     dependencies:
       balanced-match: 1.0.2
@@ -5947,7 +5969,19 @@ snapshots:
 
   crypt@0.0.2: {}
 
+  css-select@6.0.0:
+    dependencies:
+      boolbase: 1.0.0
+      css-what: 7.0.0
+      domhandler: 5.0.3
+      domutils: 3.2.2
+      nth-check: 2.1.1
+
+  css-what@7.0.0: {}
+
   cssfilter@0.0.10: {}
+
+  culori@4.0.2: {}
 
   debug@4.4.3(supports-color@8.1.1):
     dependencies:
@@ -5981,6 +6015,24 @@ snapshots:
 
   diff-sequences@29.6.3: {}
 
+  dom-serializer@2.0.0:
+    dependencies:
+      domelementtype: 2.3.0
+      domhandler: 5.0.3
+      entities: 4.5.0
+
+  domelementtype@2.3.0: {}
+
+  domhandler@5.0.3:
+    dependencies:
+      domelementtype: 2.3.0
+
+  domutils@3.2.2:
+    dependencies:
+      dom-serializer: 2.0.0
+      domelementtype: 2.3.0
+      domhandler: 5.0.3
+
   dotenv@16.6.1: {}
 
   dunder-proto@1.0.1:
@@ -6011,6 +6063,8 @@ snapshots:
   end-of-stream@1.4.5:
     dependencies:
       once: 1.4.0
+
+  entities@4.5.0: {}
 
   error-ex@1.3.4:
     dependencies:
@@ -6082,10 +6136,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-n8n-nodes-base@1.16.7(eslint@9.29.0)(typescript@5.5.4):
+  eslint-plugin-local@1.0.0: {}
+
+  eslint-plugin-n8n-nodes-base@2.0.0(eslint@9.29.0)(typescript@5.5.4):
     dependencies:
       '@typescript-eslint/utils': 8.75.0(eslint@9.29.0)(typescript@5.5.4)
       camel-case: 4.1.2
+      eslint: 9.29.0
+      eslint-plugin-local: 1.0.0
       indefinite: 2.5.2
       pascal-case: 3.1.2
       pluralize: 8.0.0
@@ -6093,7 +6151,6 @@ snapshots:
       title-case: 3.0.3
     transitivePeerDependencies:
       - '@typescript/native'
-      - eslint
       - supports-color
       - typescript
 
@@ -6560,7 +6617,7 @@ snapshots:
       jsonwebtoken: 9.0.3
       load-esm: 1.0.3
       mime-types: 2.1.35
-      retry-axios: 2.6.0(axios@1.20.0)
+      retry-axios: 2.6.0(axios@1.20.0(debug@4.4.3))
       tough-cookie: 6.0.2
     transitivePeerDependencies:
       - supports-color
@@ -7298,37 +7355,6 @@ snapshots:
 
   mute-stdout@2.0.0: {}
 
-  n8n-workflow@2.43.0(zod@3.25.76):
-    dependencies:
-      '@codemirror/autocomplete': 6.20.0
-      '@n8n/constants': 0.41.0
-      '@n8n/errors': 0.15.0
-      '@n8n/expression-runtime': 0.34.0
-      '@n8n/tournament': 1.14.0
-      '@n8n/utils': 1.50.0
-      ast-types: 0.16.1
-      axios: 1.20.0(debug@4.4.3)
-      esprima-next: 5.8.4
-      form-data: 4.0.6
-      jmespath: 0.16.0
-      js-base64: 3.7.8
-      json-schema: 0.4.0
-      jsonrepair: 3.13.2
-      jssha: 3.3.1
-      lodash: 4.18.1
-      luxon: 3.7.2
-      md5: 2.3.0
-      recast: 0.22.0
-      ssh2: 1.15.0
-      title-case: 3.0.3
-      transliteration: 2.3.5
-      uuid: 11.1.1
-      xml2js: 0.6.2
-      zod: 3.25.76
-    transitivePeerDependencies:
-      - debug
-      - supports-color
-
   n8n-workflow@3.5.3(zod@3.25.76):
     dependencies:
       '@codemirror/autocomplete': 6.20.0
@@ -7366,6 +7392,8 @@ snapshots:
 
   nanoid@3.3.18: {}
 
+  nanoid@3.3.20: {}
+
   napi-postinstall@0.3.8: {}
 
   natural-compare@1.4.0: {}
@@ -7398,6 +7426,10 @@ snapshots:
   npm-run-path@4.0.1:
     dependencies:
       path-key: 3.1.1
+
+  nth-check@2.1.1:
+    dependencies:
+      boolbase: 1.0.0
 
   object-inspect@1.14.0: {}
 
@@ -7580,6 +7612,12 @@ snapshots:
 
   possible-typed-array-names@1.1.0: {}
 
+  postcss@8.5.35:
+    dependencies:
+      nanoid: 3.3.20
+      picocolors: 1.1.1
+      source-map-js: 1.3.0
+
   powershell-utils@0.1.0: {}
 
   prelude-ls@1.2.1: {}
@@ -7617,14 +7655,6 @@ snapshots:
   quickjs-emscripten-core@0.32.0:
     dependencies:
       '@jitl/quickjs-ffi-types': 0.32.0
-
-  quickjs-emscripten@0.32.0:
-    dependencies:
-      '@jitl/quickjs-wasmfile-debug-asyncify': 0.32.0
-      '@jitl/quickjs-wasmfile-debug-sync': 0.32.0
-      '@jitl/quickjs-wasmfile-release-asyncify': 0.32.0
-      '@jitl/quickjs-wasmfile-release-sync': 0.32.0
-      quickjs-emscripten-core: 0.32.0
 
   react-is@18.3.1: {}
 
@@ -7688,7 +7718,7 @@ snapshots:
       path-parse: 1.0.7
       supports-preserve-symlinks-flag: 1.0.0
 
-  retry-axios@2.6.0(axios@1.20.0):
+  retry-axios@2.6.0(axios@1.20.0(debug@4.4.3)):
     dependencies:
       axios: 1.20.0(debug@4.4.3)
 
@@ -7720,6 +7750,10 @@ snapshots:
   safer-buffer@2.1.2: {}
 
   sax@1.6.1: {}
+
+  saxes@6.0.0:
+    dependencies:
+      xmlchars: 2.2.0
 
   semver-greatest-satisfied-range@2.0.0:
     dependencies:
@@ -7785,6 +7819,8 @@ snapshots:
   sisteransi@1.0.5: {}
 
   slash@3.0.0: {}
+
+  source-map-js@1.3.0: {}
 
   source-map-support@0.5.13:
     dependencies:
@@ -8198,7 +8234,7 @@ snapshots:
       '@dabh/diagnostics': 2.0.9
       async: 3.2.6
       is-stream: 2.0.1
-      logform: 2.6.1
+      logform: 2.7.0
       one-time: 1.0.0
       readable-stream: 3.6.2
       safe-stable-stringify: 2.5.0
@@ -8236,6 +8272,8 @@ snapshots:
       xmlbuilder: 11.0.1
 
   xmlbuilder@11.0.1: {}
+
+  xmlchars@2.2.0: {}
 
   xss@1.0.15:
     dependencies:
