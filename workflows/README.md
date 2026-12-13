@@ -71,4 +71,4 @@ after it: `images/<template>.png` (for example
 | `rss-to-scheduled-post.json` | _pending submission_ |
 | `published-post-to-slack.json` | _pending submission_ |
 | `dm-to-google-sheets.json` | _pending submission_ |
-| `email-captured-to-mailchimp.json` | _pending submission_ |
+| `email-captured-to-mailchimp.json` | submitted 2026-12-13 (portal id 25033, AI check passed, human review 3-5 business days) |
