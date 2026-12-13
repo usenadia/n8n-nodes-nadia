@@ -150,7 +150,7 @@ Add the `comment.received` event to log public comments in the same sheet, with 
 ```markdown
 ![Workflow](https://raw.githubusercontent.com/usenadia/n8n-nodes-nadia/main/workflows/images/email-captured-to-mailchimp.png)
 
-> **Self-hosted n8n only.** This template uses the `n8n-nodes-nadia` community node, which n8n has not verified yet. Install it first: Settings -> Community Nodes -> Install -> `n8n-nodes-nadia` (on n8n 3, start n8n with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`).
+> **Self-hosted n8n only.** This template uses the `n8n-nodes-nadia` community node (tested with version 0.5.0 on n8n 3.5.6), which n8n has not verified yet. Install it from Settings -> Community Nodes -> Install -> `n8n-nodes-nadia`; on n8n 3, start n8n with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`. [Installation guide](https://usenadia.com/docs/integrations/n8n).
 
 ## Who is this for
 
@@ -164,8 +164,9 @@ In Nadia, an automation answers a comment keyword with a DM, asks the person for
 
 1. The Nadia Trigger receives a signed `automation.email_captured` delivery. It registers its own webhook when the workflow is activated, nothing has to be set up inside Nadia.
 2. A Set node keeps the email (trimmed, lower case), the keyword, the Instagram username and the automation name.
-3. Mailchimp creates the member with the status `subscribed` and the keyword as a tag.
-4. If Mailchimp answers that the member exists, the error branch adds the keyword tag to the existing member.
+3. An IF node drops a malformed address before it reaches Mailchimp.
+4. Mailchimp creates the member with the status `subscribed` and the keyword as a tag.
+5. If Mailchimp refuses because the member exists, the error branch adds the keyword tag to the existing member. The same person answering two lead magnets ends up with both tags, never with a duplicate.
 
 ## Setup
 
@@ -176,6 +177,10 @@ In Nadia, an automation answers a comment keyword with a DM, asks the person for
 ## Requirements
 
 A Nadia account with an Instagram, Facebook or Threads channel and an automation that asks for an email address, and a Mailchimp account.
+
+## Limits
+
+If Mailchimp refuses an address for another reason (a contact permanently deleted from the audience, a wrong API key), the tag step fails too and the execution shows as failed in n8n: nothing is lost silently. An unsubscribed contact stays unsubscribed and only gets the tag.
 
 ## Customize
 

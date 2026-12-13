@@ -3,24 +3,24 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Send every email Nadia captures on Instagram to Mailchimp\n\n> **Self-hosted n8n only.** This template uses the `n8n-nodes-nadia` community node, which n8n has not verified yet. Install it first: Settings -> Community Nodes -> Install -> `n8n-nodes-nadia` (on n8n 3, start n8n with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`).\n\nA Nadia automation answers a comment keyword with a DM, asks for an email address and sends the link. This workflow puts that address in your Mailchimp audience the second it is given, tagged with the keyword, so the right welcome sequence starts by itself.\n\n### How it works\n\n1. **On email captured** receives a signed delivery each time an automation records an address.\n2. **Lead fields** keeps the email, the keyword, the username and the automation name.\n3. **Add subscriber** creates the contact in your audience, tagged with the keyword.\n4. Someone already in the audience comes out of the error branch: **Tag existing subscriber** adds the new keyword to them instead.\n\n### Setup\n\n1. Add your **Nadia** credential: API key from Settings -> API & MCP in Nadia, host `https://app.usenadia.com/api`.\n2. Add your **Mailchimp** credential to both Mailchimp nodes and pick your audience in **Add subscriber**. The second node reuses it.\n3. Activate the workflow: the trigger registers its webhook at that moment. n8n must be reachable from the internet over HTTPS.\n\n### Customize\n\nFor double opt-in, set Status to `pending` in **Add subscriber**: Mailchimp then sends its confirmation email first.",
-        "width": 560,
-        "height": 660
+        "content": "## Send every email Nadia captures on Instagram to Mailchimp\n\n> **Self-hosted n8n only.** This template uses the `n8n-nodes-nadia` community node (tested with 0.5.0 on n8n 3.5.6), which n8n has not verified yet. Install it from Settings -> Community Nodes; on n8n 3, start n8n with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`. [Installation guide](https://usenadia.com/docs/integrations/n8n).\n\nA Nadia automation answers a comment keyword with a DM, asks for an email address and sends the link. This workflow puts that address in your Mailchimp audience the second it is given, tagged with the keyword, so each lead magnet starts its own welcome sequence.\n\n### How it works\n\n1. **On email captured** receives a signed delivery each time an automation records an address.\n2. **Lead fields** keeps the email, keyword, username and automation name; **Valid email?** drops a malformed address.\n3. **Add subscriber** creates the contact, tagged with the keyword.\n4. Someone already in the audience comes out of the error branch: **Tag existing subscriber** adds the keyword to them instead.\n\n### Setup\n\n1. Add your **Nadia** credential: API key from Settings -> API & MCP in Nadia, host `https://app.usenadia.com/api`.\n2. Add your **Mailchimp** credential to both Mailchimp nodes and pick your audience in **Add subscriber**. The second node reuses it.\n3. Activate the workflow: the trigger registers its webhook. n8n must be reachable over HTTPS.\n\n### Limits\n\nIf Mailchimp refuses an address for another reason (permanently deleted contact, wrong API key), the tag step fails too and the execution shows as failed: nothing is lost silently.\n\nFor double opt-in, set Status to `pending` in **Add subscriber**.",
+        "width": 600,
+        "height": 760
       },
       "id": "sticky-note",
       "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -660,
+        -700,
         -260
       ]
     },
     {
       "parameters": {
-        "content": "## One delivery per address\nFires when a Nadia automation records an email, on any channel or only the ones you pick. Only the fields Mailchimp needs are kept.",
-        "width": 480,
-        "height": 500,
+        "content": "## One delivery per address\nFires when a Nadia automation records an email, on every channel or only the ones you pick. A malformed address stops here.",
+        "width": 660,
+        "height": 600,
         "color": 7
       },
       "id": "sticky-note1",
@@ -36,7 +36,7 @@
       "parameters": {
         "content": "## New contact, or one more tag\nA new address is subscribed with the keyword as a tag. An address Mailchimp already knows takes the error branch and only gets the tag.",
         "width": 520,
-        "height": 500,
+        "height": 600,
         "color": 7
       },
       "id": "sticky-note2",
@@ -44,7 +44,7 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        480,
+        660,
         -260
       ]
     },
@@ -132,8 +132,8 @@
       "type": "n8n-nodes-base.mailchimp",
       "typeVersion": 1.1,
       "position": [
-        540,
-        -60
+        720,
+        -40
       ],
       "onError": "continueErrorOutput",
       "credentials": {
@@ -158,8 +158,8 @@
       "type": "n8n-nodes-base.mailchimp",
       "typeVersion": 1.1,
       "position": [
-        780,
-        80
+        960,
+        120
       ],
       "credentials": {
         "mailchimpApi": {
@@ -167,6 +167,50 @@
           "name": "Mailchimp account"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "valid-email",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "valid-email",
+      "name": "Valid email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ignore-malformed-address",
+      "name": "Ignore malformed address",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        440,
+        170
+      ]
     }
   ],
   "connections": {
@@ -185,7 +229,7 @@
       "main": [
         [
           {
-            "node": "Add subscriber",
+            "node": "Valid email?",
             "type": "main",
             "index": 0
           }
@@ -198,6 +242,24 @@
         [
           {
             "node": "Tag existing subscriber",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid email?": {
+      "main": [
+        [
+          {
+            "node": "Add subscriber",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignore malformed address",
             "type": "main",
             "index": 0
           }
