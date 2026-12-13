@@ -2,19 +2,14 @@
 
 Ready-to-import n8n workflows built on the `n8n-nodes-nadia` community node.
 They are also what we submit to the [n8n template library](https://n8n.io/workflows/)
-— each listing is a page someone else maintains that links back to us
-(the reasoning is TemplateFox's `integration-backlink-strategy.md`).
+— each listing is a page someone else maintains that links back to us.
 
 | Workflow | File | What it does |
 |---|---|---|
 | Schedule social posts from an RSS feed with AI captions in Nadia | `rss-to-scheduled-post.json` | Hourly feed read → AI caption → post scheduled in the next free slot |
 | Send a Slack message for every post Nadia publishes | `published-post-to-slack.json` | **Trigger** on `post.published` → one Slack message per publication |
 | Log Instagram DMs from Nadia to Google Sheets | `dm-to-google-sheets.json` | **Trigger** on `dm.received` → one row per inbound DM |
-| Schedule image posts from Google Sheets rows with TemplateFox and Nadia | `templatefox-image-to-post.json` | Sheet row → TemplateFox render → upload → scheduled post |
-
-The last one is the maltaexpat pipeline made public: it is the same
-data → TemplateFox → Nadia chain, with a spreadsheet standing in for the
-maltaexpat dataset.
+| Add emails captured by Nadia Instagram automations to Mailchimp | `email-captured-to-mailchimp.json` | **Trigger** on `automation.email_captured` → member created with the keyword as a tag, or tagged if already subscribed |
 
 ## Importing one
 
@@ -76,4 +71,4 @@ after it: `images/<template>.png` (for example
 | `rss-to-scheduled-post.json` | _pending submission_ |
 | `published-post-to-slack.json` | _pending submission_ |
 | `dm-to-google-sheets.json` | _pending submission_ |
-| `templatefox-image-to-post.json` | _pending submission_ |
+| `email-captured-to-mailchimp.json` | _pending submission_ |

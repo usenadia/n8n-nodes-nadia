@@ -139,40 +139,45 @@ Add the `comment.received` event to log public comments in the same sheet, with 
 
 ---
 
-## 4. TemplateFox image to post
+## 4. Email captured to Mailchimp
 
-**File** `templatefox-image-to-post.json`
+**File** `email-captured-to-mailchimp.json`
 
-**Title** Schedule image posts from Google Sheets rows with TemplateFox and Nadia
+**Title** Add emails captured by Nadia Instagram automations to Mailchimp
 
 **Description**
 
 ```markdown
-![Workflow](https://raw.githubusercontent.com/usenadia/n8n-nodes-nadia/main/workflows/images/templatefox-image-to-post.png)
+![Workflow](https://raw.githubusercontent.com/usenadia/n8n-nodes-nadia/main/workflows/images/email-captured-to-mailchimp.png)
 
-> **Self-hosted n8n only.** This template uses the `n8n-nodes-nadia` community node, which n8n has not verified yet. Install it first: Settings -> Community Nodes -> Install -> `n8n-nodes-nadia`.
+> **Self-hosted n8n only.** This template uses the `n8n-nodes-nadia` community node, which n8n has not verified yet. Install it first: Settings -> Community Nodes -> Install -> `n8n-nodes-nadia` (on n8n 3, start n8n with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`).
 
 ## Who is this for
 
-Anyone who publishes the same kind of visual again and again: listings, quotes, offers, statistics, event announcements. You keep the data in a spreadsheet, the design in a template.
+Creators, coaches and small businesses who give something away on Instagram ("comment GUIDE and I send it to you") and want every address that comes back in their Mailchimp audience, without exporting a CSV every week.
 
 ## What it does
 
-Once a day the workflow reads the rows of a Google Sheet still marked as not posted, renders each one into a designed image with a TemplateFox template, and schedules it on a Nadia channel in the next free slot, with the caption from the same row. Nadia fetches the image from its URL, so no file travels through n8n.
+In Nadia, an automation answers a comment keyword with a DM, asks the person for their email address and sends the link. Each time an address is recorded, this workflow adds it to your Mailchimp audience and tags it with the keyword the person commented. A tag per keyword means each lead magnet can start its own welcome sequence in Mailchimp. Someone who is already a subscriber is not an error: they simply get the new tag.
 
 ## How it works
 
-1. A Schedule Trigger runs every morning, and a Set node holds the template id.
-2. Google Sheets returns the rows whose `posted` column is `no`.
-3. An HTTP Request sends each row to the TemplateFox image API and gets an image URL back.
-4. Nadia uploads the image from that URL into its media library.
-5. Nadia schedules the post in the next free slot with the image attached.
+1. The Nadia Trigger receives a signed `automation.email_captured` delivery. It registers its own webhook when the workflow is activated, nothing has to be set up inside Nadia.
+2. A Set node keeps the email (trimmed, lower case), the keyword, the Instagram username and the automation name.
+3. Mailchimp creates the member with the status `subscribed` and the keyword as a tag.
+4. If Mailchimp answers that the member exists, the error branch adds the keyword tag to the existing member.
 
 ## Setup
 
-1. Create a Nadia credential: API key from Settings -> Developers, host `https://app.usenadia.com/api`.
-2. Create a Header Auth credential named `x-api-key` with your TemplateFox API key.
-3. Put your template id in **Your settings**.
-4. Point **Read rows to post** at a sheet with `caption`, `posted` and one column per template field.
-5. In **Schedule the post**, pick your channel, then close and reopen the node: its settings load at that moment. Fill them.
+1. Create a Nadia credential: API key from Settings -> API & MCP, host `https://app.usenadia.com/api`.
+2. Add your Mailchimp credential to both Mailchimp nodes and pick your audience in **Add subscriber**. The second node reuses it.
+3. Activate the workflow. n8n must be reachable from the internet over HTTPS.
+
+## Requirements
+
+A Nadia account with an Instagram, Facebook or Threads channel and an automation that asks for an email address, and a Mailchimp account.
+
+## Customize
+
+For double opt-in, set Status to `pending` in **Add subscriber**: Mailchimp sends its confirmation email first. To use another email tool, replace the two Mailchimp nodes by its node: the fields in **Lead fields** stay the same.
 ```

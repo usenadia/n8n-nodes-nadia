@@ -8,6 +8,8 @@ services:
       - N8N_SECURE_COOKIE=false
       - N8N_RUNNERS_ENABLED=true
       - N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE=true
+      # n8n 3 refuses a community node it has not verified unless this is set.
+      - N8N_UNVERIFIED_PACKAGES_ENABLED=true
       # Needed for the Trigger node: Nadia has to be able to reach the webhook
       # URL n8n hands out, so point this at a tunnel when testing it.
       # - WEBHOOK_URL=https://your-tunnel.example.com/

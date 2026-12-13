@@ -17,6 +17,10 @@ On a self-hosted n8n: Settings → **Community Nodes** → **Install** →
 `n8n-nodes-nadia`. See n8n's
 [community nodes installation guide](https://docs.n8n.io/integrations/community-nodes/installation-and-management/).
 
+On n8n 3, installing a community node that n8n has not verified yet is off by
+default (the install answers "is not vetted for installation"): start n8n with
+`N8N_UNVERIFIED_PACKAGES_ENABLED=true`.
+
 ## Compatibility
 
 Built and tested against n8n 2.x (`n8n-workflow` 2.x). Requires Node.js 20.15
@@ -80,7 +84,7 @@ folder of the repository (Workflows → **Import from File**):
 | [Schedule social posts from an RSS feed with AI captions](https://github.com/usenadia/n8n-nodes-nadia/blob/main/workflows/rss-to-scheduled-post.json) | hourly feed read → AI caption → post scheduled in the next free slot |
 | [Send a Slack message for every post Nadia publishes](https://github.com/usenadia/n8n-nodes-nadia/blob/main/workflows/published-post-to-slack.json) | **Nadia Trigger** on `post.published` → one Slack message per publication |
 | [Log Instagram DMs from Nadia to Google Sheets](https://github.com/usenadia/n8n-nodes-nadia/blob/main/workflows/dm-to-google-sheets.json) | **Nadia Trigger** on `dm.received` → one row per inbound DM |
-| [Schedule image posts from Google Sheets rows with TemplateFox](https://github.com/usenadia/n8n-nodes-nadia/blob/main/workflows/templatefox-image-to-post.json) | sheet row → TemplateFox render → upload → scheduled post |
+| [Add emails captured by Nadia Instagram automations to Mailchimp](https://github.com/usenadia/n8n-nodes-nadia/blob/main/workflows/email-captured-to-mailchimp.json) | **Nadia Trigger** on `automation.email_captured` → member created with the keyword as a tag, or tagged if already subscribed |
 
 ## Operations
 

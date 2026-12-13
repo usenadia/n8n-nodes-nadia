@@ -1,0 +1,212 @@
+{
+  "name": "Add emails captured by Nadia Instagram automations to Mailchimp",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Send every email Nadia captures on Instagram to Mailchimp\n\n> **Self-hosted n8n only.** This template uses the `n8n-nodes-nadia` community node, which n8n has not verified yet. Install it first: Settings -> Community Nodes -> Install -> `n8n-nodes-nadia` (on n8n 3, start n8n with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`).\n\nA Nadia automation answers a comment keyword with a DM, asks for an email address and sends the link. This workflow puts that address in your Mailchimp audience the second it is given, tagged with the keyword, so the right welcome sequence starts by itself.\n\n### How it works\n\n1. **On email captured** receives a signed delivery each time an automation records an address.\n2. **Lead fields** keeps the email, the keyword, the username and the automation name.\n3. **Add subscriber** creates the contact in your audience, tagged with the keyword.\n4. Someone already in the audience comes out of the error branch: **Tag existing subscriber** adds the new keyword to them instead.\n\n### Setup\n\n1. Add your **Nadia** credential: API key from Settings -> API & MCP in Nadia, host `https://app.usenadia.com/api`.\n2. Add your **Mailchimp** credential to both Mailchimp nodes and pick your audience in **Add subscriber**. The second node reuses it.\n3. Activate the workflow: the trigger registers its webhook at that moment. n8n must be reachable from the internet over HTTPS.\n\n### Customize\n\nFor double opt-in, set Status to `pending` in **Add subscriber**: Mailchimp then sends its confirmation email first.",
+        "width": 560,
+        "height": 660
+      },
+      "id": "sticky-note",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -660,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## One delivery per address\nFires when a Nadia automation records an email, on any channel or only the ones you pick. Only the fields Mailchimp needs are kept.",
+        "width": 480,
+        "height": 500,
+        "color": 7
+      },
+      "id": "sticky-note1",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## New contact, or one more tag\nA new address is subscribed with the keyword as a tag. An address Mailchimp already knows takes the error branch and only gets the tag.",
+        "width": 520,
+        "height": 500,
+        "color": 7
+      },
+      "id": "sticky-note2",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "events": [
+          "automation.email_captured"
+        ],
+        "channelIds": [],
+        "verifySignature": true
+      },
+      "id": "on-email-captured",
+      "name": "On email captured",
+      "type": "n8n-nodes-nadia.nadiaTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "nadiaApi": {
+          "id": "REPLACE",
+          "name": "Nadia account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "email",
+              "value": "={{ $json.data.email.trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "keyword",
+              "value": "={{ $json.data.keyword || 'Nadia' }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "username",
+              "value": "={{ $json.data.username || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "automation",
+              "value": "={{ $json.data.automation.name }}",
+              "type": "string"
+            },
+            {
+              "id": "5",
+              "name": "capturedAt",
+              "value": "={{ $json.data.capturedAt || $json.occurredAt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "lead-fields",
+      "name": "Lead fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "list": "",
+        "email": "={{ $json.email }}",
+        "status": "subscribed",
+        "options": {
+          "tags": "={{ $json.keyword }}"
+        }
+      },
+      "id": "add-subscriber",
+      "name": "Add subscriber",
+      "type": "n8n-nodes-base.mailchimp",
+      "typeVersion": 1.1,
+      "position": [
+        540,
+        -60
+      ],
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "mailchimpApi": {
+          "id": "REPLACE",
+          "name": "Mailchimp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "memberTag",
+        "list": "={{ $('Add subscriber').params.list }}",
+        "email": "={{ $('Lead fields').item.json.email }}",
+        "tags": [
+          "={{ $('Lead fields').item.json.keyword }}"
+        ],
+        "options": {}
+      },
+      "id": "tag-existing-subscriber",
+      "name": "Tag existing subscriber",
+      "type": "n8n-nodes-base.mailchimp",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        80
+      ],
+      "credentials": {
+        "mailchimpApi": {
+          "id": "REPLACE",
+          "name": "Mailchimp account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "On email captured": {
+      "main": [
+        [
+          {
+            "node": "Lead fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead fields": {
+      "main": [
+        [
+          {
+            "node": "Add subscriber",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add subscriber": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Tag existing subscriber",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
