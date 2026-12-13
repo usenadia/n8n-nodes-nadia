@@ -112,7 +112,7 @@
       "id": "lead-fields",
       "name": "Lead fields",
       "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "typeVersion": 3.5,
       "position": [
         240,
         0
@@ -175,7 +175,7 @@
             "caseSensitive": false,
             "leftValue": "",
             "typeValidation": "strict",
-            "version": 2
+            "version": 4
           },
           "conditions": [
             {
@@ -195,7 +195,7 @@
       "id": "valid-email",
       "name": "Valid email?",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
+      "typeVersion": 2.4,
       "position": [
         440,
         0
