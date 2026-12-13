@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Tell your team in Slack every time a post goes live\n\n> **Self-hosted n8n only.** This template uses the `n8n-nodes-nadia` community node, which n8n has not verified yet. Install it first: Settings -> Community Nodes -> Install -> `n8n-nodes-nadia`.\n\nNadia publishes on a schedule, so posts go out while nobody is watching. This workflow turns each publication into one Slack message with the channel, the text and a link, so the team sees what the account said without opening the app.\n\nThe **Nadia Trigger** registers its own webhook when you activate the workflow and removes it when you deactivate it. There is nothing to configure inside Nadia.\n\n### How it works\n\n1. **On published post** receives a signed `post.published` delivery.\n2. **Shape the message** flattens the envelope into the fields the message needs.\n3. **Post to Slack** sends it to the channel of your choice.\n\n### Setup\n\n1. Add your **Nadia** credential: API key from Settings -> Developers in Nadia, host `https://app.usenadia.com/api`.\n2. Add your **Slack** credential to **Post to Slack** and pick a channel.\n3. Activate the workflow: the trigger registers the webhook at that moment. n8n must be reachable from the internet over HTTPS.\n\n### Customize\n\nPick channels on the trigger to watch only some accounts, or add `automation.triggered` to also hear about comment automations that fired.",
+        "content": "## Tell your team in Slack every time a post goes live\n\n> **Self-hosted n8n only.** This template uses the `n8n-nodes-nadia` community node, which n8n has not verified yet. Install it first: Settings -> Community Nodes -> Install -> `n8n-nodes-nadia`.\n\nNadia publishes on a schedule, so posts go out while nobody is watching. This workflow turns each publication into one Slack message with the channel, the text and a link, so the team sees what the account said without opening the app.\n\nThe **Nadia Trigger** registers its own webhook when you activate the workflow and removes it when you deactivate it. There is nothing to configure inside Nadia.\n\n### How it works\n\n1. **On published post** receives a signed `post.published` delivery.\n2. **Shape the message** flattens the envelope into the fields the message needs.\n3. **Post to Slack** sends it to the channel of your choice.\n\n### Setup\n\n1. Add your **Nadia** credential: API key from Settings -> Developers in Nadia, host `https://app.usenadia.com/api`.\n2. Add your **Slack** credential to **Post to Slack** and pick a channel. On n8n 3 the credential asks for the bot token and the **Signing Secret** of your Slack app (Basic Information).\n3. Activate the workflow: the trigger registers the webhook at that moment. n8n must be reachable from the internet over HTTPS.\n\n### Customize\n\nPick channels on the trigger to watch only some accounts, or add `automation.triggered` to also hear about comment automations that fired.",
         "width": 560,
         "height": 720
       },
@@ -100,7 +100,7 @@
       "id": "shape-the-message",
       "name": "Shape the message",
       "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "typeVersion": 3.5,
       "position": [
         480,
         0
@@ -120,7 +120,7 @@
       "id": "post-to-slack",
       "name": "Post to Slack",
       "type": "n8n-nodes-base.slack",
-      "typeVersion": 2.2,
+      "typeVersion": 2.7,
       "position": [
         700,
         0

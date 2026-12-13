@@ -24,7 +24,7 @@ editor instead works just as well: replace the URL with the one it gives.
 ```markdown
 ![Workflow](https://raw.githubusercontent.com/usenadia/n8n-nodes-nadia/main/workflows/images/rss-to-scheduled-post.png)
 
-> **Self-hosted n8n only.** This template uses the `n8n-nodes-nadia` community node, which n8n has not verified yet. Install it first: Settings -> Community Nodes -> Install -> `n8n-nodes-nadia`.
+> **Self-hosted n8n only.** This template uses the `n8n-nodes-nadia` community node (tested with version 0.5.0 on n8n 3.5.6), which n8n has not verified yet. Install it from Settings -> Community Nodes -> Install -> `n8n-nodes-nadia`; on n8n 3, start n8n with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`. [Installation guide](https://usenadia.com/docs/integrations/n8n).
 
 ## Who is this for
 
@@ -67,7 +67,7 @@ A Nadia account with at least one connected channel, and an OpenAI (or other LLM
 ```markdown
 ![Workflow](https://raw.githubusercontent.com/usenadia/n8n-nodes-nadia/main/workflows/images/published-post-to-slack.png)
 
-> **Self-hosted n8n only.** This template uses the `n8n-nodes-nadia` community node, which n8n has not verified yet. Install it first: Settings -> Community Nodes -> Install -> `n8n-nodes-nadia`.
+> **Self-hosted n8n only.** This template uses the `n8n-nodes-nadia` community node (tested with version 0.5.0 on n8n 3.5.6), which n8n has not verified yet. Install it from Settings -> Community Nodes -> Install -> `n8n-nodes-nadia`; on n8n 3, start n8n with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`. [Installation guide](https://usenadia.com/docs/integrations/n8n).
 
 ## Who is this for
 
@@ -86,7 +86,7 @@ Scheduled posts go out while nobody is watching. This workflow turns every publi
 ## Setup
 
 1. Create a Nadia credential: API key from Settings -> Developers, host `https://app.usenadia.com/api`.
-2. Add a Slack credential to **Post to Slack** and choose a channel.
+2. Add a Slack credential to **Post to Slack** and choose a channel. On n8n 3 the Slack API credential asks for the bot token and the Signing Secret of your Slack app (Basic Information).
 3. Activate the workflow. n8n must be reachable from the internet over HTTPS, since Nadia refuses private webhook URLs.
 
 ## Customize
@@ -107,7 +107,7 @@ Pick channels on the trigger to follow only some accounts, or add the `automatio
 ```markdown
 ![Workflow](https://raw.githubusercontent.com/usenadia/n8n-nodes-nadia/main/workflows/images/dm-to-google-sheets.png)
 
-> **Self-hosted n8n only.** This template uses the `n8n-nodes-nadia` community node, which n8n has not verified yet. Install it first: Settings -> Community Nodes -> Install -> `n8n-nodes-nadia`.
+> **Self-hosted n8n only.** This template uses the `n8n-nodes-nadia` community node (tested with version 0.5.0 on n8n 3.5.6), which n8n has not verified yet. Install it from Settings -> Community Nodes -> Install -> `n8n-nodes-nadia`; on n8n 3, start n8n with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`. [Installation guide](https://usenadia.com/docs/integrations/n8n).
 
 ## Who is this for
 

@@ -106,7 +106,7 @@
       "id": "flatten-the-dm",
       "name": "Flatten the DM",
       "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "typeVersion": 3.5,
       "position": [
         480,
         0
@@ -134,7 +134,7 @@
       "id": "append-the-row",
       "name": "Append the row",
       "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
+      "typeVersion": 4.7,
       "position": [
         700,
         0
