@@ -11,7 +11,7 @@ export class NadiaApi implements ICredentialType {
 
 	displayName = 'Nadia API';
 
-	icon: Icon = 'file:nadia.svg';
+	icon: Icon = { light: 'file:nadia.svg', dark: 'file:nadia.dark.svg' };
 
 	documentationUrl = 'https://usenadia.com/docs/integrations/n8n';
 

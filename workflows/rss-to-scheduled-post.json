@@ -197,11 +197,11 @@
     {
       "parameters": {
         "operation": "createPost",
+        "workspaceId": "all",
         "channelId": "",
         "type": "schedule",
         "useFreeSlot": true,
         "content": "={{ $json.text }}",
-        "media": "",
         "settings": {
           "mappingMode": "defineBelow",
           "value": {}
@@ -213,7 +213,7 @@
       "id": "schedule-the-post",
       "name": "Schedule the post",
       "type": "n8n-nodes-nadia.nadia",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         1340,
         0

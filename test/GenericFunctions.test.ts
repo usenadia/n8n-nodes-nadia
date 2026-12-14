@@ -192,3 +192,24 @@ describe('jsonSchemaTypeToFieldType', () => {
 		expect(jsonSchemaTypeToFieldType({})).toBe('string');
 	});
 });
+
+describe('nadiaApiRequest errors', () => {
+	// Nadia answers `{ msg }`; n8n looks for `message` and would show a generic text.
+	it("keeps Nadia's own reason", async () => {
+		const context = {
+			getCredentials: jest.fn().mockResolvedValue({ apiKey: 'k', host: 'https://h/api' }),
+			getNode: () => ({ name: 'Nadia' }),
+			helpers: {
+				httpRequestWithAuthentication: jest.fn().mockRejectedValue(
+					Object.assign(new Error('Request failed with status code 400'), {
+						response: { status: 400, data: { msg: 'Integration with id x not found' } },
+					}),
+				),
+			},
+		};
+		await expect(nadiaApiRequest.call(context as never, 'GET', '/posts')).rejects.toMatchObject({
+			httpCode: '400',
+			description: 'Integration with id x not found',
+		});
+	});
+});

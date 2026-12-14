@@ -62,7 +62,18 @@ export async function nadiaApiRequest(
 	try {
 		response = await this.helpers.httpRequestWithAuthentication.call(this, 'nadiaApi', options);
 	} catch (error) {
-		throw new NodeApiError(this.getNode(), error as never);
+		// n8n hands back the error it already wrapped, and reads the reason under
+		// `message`; Nadia answers `{ msg }`, which would be lost behind « Bad
+		// request - please check your parameters ».
+		const wrapped = new NodeApiError(this.getNode(), error as never);
+		const reason = errorMessage(
+			(wrapped.context as IDataObject | undefined)?.data ??
+				(error as { response?: { data?: unknown } })?.response?.data,
+		);
+		if (reason && !wrapped.description?.includes(reason)) {
+			wrapped.description = reason;
+		}
+		throw wrapped;
 	}
 
 	// With `returnFullResponse` (the upload), the answer is under `body`.

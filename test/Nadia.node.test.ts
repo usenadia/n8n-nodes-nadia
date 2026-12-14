@@ -422,3 +422,135 @@ describe('Delete Post: an action that waits for a yes (428)', () => {
 		await expect(run({ postId: 'p1' }, [404, { msg: 'Post not found' }])).rejects.toThrow(/Post not found/);
 	});
 });
+
+// The review of 0.5.0: a field outside a collection is one the user must fill.
+describe('version 2: optional fields live in collections', () => {
+	const isV2 = (p: { displayOptions?: { show?: Record<string, unknown> } }) =>
+		JSON.stringify(p.displayOptions?.show?.['@version'] ?? '') !== '[1]';
+
+	it('marks every top-level field of version 2 required, apart from collections', () => {
+		const loose = node.description.properties
+			.filter(isV2)
+			.filter((p) => !['collection', 'fixedCollection'].includes(p.type))
+			.filter((p) => p.name !== 'operation' && p.required !== true)
+			.map((p) => p.name);
+		expect(loose).toEqual([]);
+	});
+
+	it('has no JSON field in version 2', () => {
+		const json = node.description.properties.filter(isV2).filter((p) => p.type === 'json');
+		expect(json).toEqual([]);
+	});
+
+	const run = async (
+		operation: string,
+		params: Record<string, unknown>,
+		item: Record<string, unknown> = {},
+		typeVersion = 2,
+	) => {
+		const httpRequestWithAuthentication = jest.fn().mockResolvedValue({ posts: [] });
+		const context = {
+			getInputData: () => [{ json: item }],
+			getNodeParameter: (name: string, _i: number, fallback?: unknown) =>
+				name === 'operation' ? operation : name in params ? params[name] : fallback,
+			getCredentials: jest.fn().mockResolvedValue({ apiKey: 'k', host: 'https://h/api' }),
+			helpers: {
+				httpRequestWithAuthentication,
+				returnJsonArray: (data: unknown) =>
+					(Array.isArray(data) ? data : [data]).map((json) => ({ json })),
+				constructExecutionMetaData: (items: unknown[]) => items,
+			},
+			continueOnFail: () => false,
+			getNode: () => ({ name: 'Nadia', typeVersion }),
+		};
+		await node.execute.call(context as never);
+		return httpRequestWithAuthentication.mock.calls[0][1];
+	};
+	const post = { channelId: 'c1', type: 'draft', content: 'Hi' };
+	const image = (body: { posts: Array<{ value: Array<{ image: unknown }> }> }) =>
+		body.posts[0].value[0].image;
+
+	it('attaches the files listed under Additional Fields', async () => {
+		const { body } = await run('createPost', {
+			...post,
+			additionalFields: { media: { file: [{ id: 'm1', path: 'https://cdn/a.png' }] } },
+		});
+		expect(image(body)).toEqual([{ id: 'm1', path: 'https://cdn/a.png' }]);
+	});
+
+	it('adds the media of the input field after the listed ones', async () => {
+		const { body } = await run(
+			'createPost',
+			{
+				...post,
+				additionalFields: {
+					media: { file: [{ id: 'm1', path: 'p1' }] },
+					mediaField: 'files',
+				},
+			},
+			{ files: [{ id: 'm2', path: 'p2' }] },
+		);
+		expect(image(body)).toEqual([
+			{ id: 'm1', path: 'p1' },
+			{ id: 'm2', path: 'p2' },
+		]);
+	});
+
+	it('refuses a media input field the item does not have', async () => {
+		await expect(
+			run('createPost', { ...post, additionalFields: { mediaField: 'files' } }),
+		).rejects.toThrow('no field "files"');
+	});
+
+	it('refuses a listed file without its path', async () => {
+		await expect(
+			run('createPost', { ...post, additionalFields: { media: { file: [{ id: 'm1', path: '' }] } } }),
+		).rejects.toThrow('missing `path`');
+	});
+
+	it('sends a post without media when none is given', async () => {
+		const { body } = await run('createPost', { ...post, additionalFields: {} });
+		expect(image(body)).toEqual([]);
+	});
+
+	it('still reads the JSON Media field of a version 1 node', async () => {
+		const { body } = await run(
+			'createPost',
+			{ ...post, media: '[{"id":"m1","path":"p1"}]', additionalFields: { mediaField: 'ignored' } },
+			{},
+			1,
+		);
+		expect(image(body)).toEqual([{ id: 'm1', path: 'p1' }]);
+	});
+
+	it('reads the filters of Get Posts from the collection', async () => {
+		const { qs } = await run('getPosts', {
+			filters: { channelId: 'c1', workspaceId: 'w1', startDate: '2026-12-01T00:00:00.000Z' },
+		});
+		expect(qs).toMatchObject({
+			integration: 'c1',
+			workspace: 'w1',
+			startDate: '2026-12-01T00:00:00.000Z',
+		});
+		expect(typeof qs.endDate).toBe('string');
+	});
+
+	it('sends no workspace for « All Workspaces »', async () => {
+		const { qs } = await run('getPosts', { filters: { workspaceId: 'all' } });
+		expect(qs).not.toHaveProperty('workspace');
+	});
+
+	it('offers « All Workspaces » under the default of the version 2 field', async () => {
+		const context = {
+			getCredentials: jest.fn().mockResolvedValue({ apiKey: 'k', host: 'https://h/api' }),
+			helpers: { httpRequestWithAuthentication: jest.fn().mockResolvedValue([]) },
+			getNode: () => ({ name: 'Nadia', typeVersion: 2 }),
+		};
+		const options = await node.methods.loadOptions.getWorkspaces.call(context as never);
+		expect(options).toEqual([{ name: 'All Workspaces', value: 'all' }]);
+		const field = node.description.properties.find(
+			(p) => p.name === 'workspaceId' && p.required === true,
+		);
+		expect(field?.default).toBe('all');
+	});
+});

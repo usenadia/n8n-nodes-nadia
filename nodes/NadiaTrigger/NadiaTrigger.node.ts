@@ -7,8 +7,9 @@ import type {
 	INodeTypeDescription,
 	IWebhookFunctions,
 	IWebhookResponseData,
+	JsonObject,
 } from 'n8n-workflow';
-import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
+import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 import { createHmac, timingSafeEqual } from 'crypto';
 
 import {
@@ -16,15 +17,17 @@ import {
 	nadiaConfirmableRequest,
 	type NadiaChannel,
 } from '../Nadia/GenericFunctions';
+import { LEGACY_FIELDS } from './legacyFields';
 import { hasLegacySignature, toCurrentEnvelope, verifyLegacySignature } from './legacy';
 
 export class NadiaTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Nadia Trigger',
 		name: 'nadiaTrigger',
-		icon: 'file:nadia.svg',
+		icon: { light: 'file:nadia.svg', dark: 'file:nadia.dark.svg' },
 		group: ['trigger'],
-		version: 1,
+		version: [1, 2],
+		defaultVersion: 2,
 		subtitle: '={{$parameter["events"].join(", ")}}',
 		// n8n's node search merges Nadia and Nadia Trigger into one entry and shows
 		// this description for both, so it names what the action node does too.
@@ -155,24 +158,35 @@ export class NadiaTrigger implements INodeType {
 					},
 				],
 			},
+			...LEGACY_FIELDS,
 			{
-				displayName: 'Channel Names or IDs',
-				name: 'channelIds',
-				type: 'multiOptions',
-				typeOptions: {
-					loadOptionsMethod: 'getChannels',
-				},
-				default: [],
-				description:
-					'Only fire for these channels. Leave empty for all of them. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
-			},
-			{
-				displayName: 'Verify Signature',
-				name: 'verifySignature',
-				type: 'boolean',
-				default: true,
-				description:
-					'Whether to reject deliveries whose webhook-signature does not match the secret handed out when this trigger registered itself',
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				displayOptions: { show: { '@version': [{ _cnd: { gte: 2 } }] } },
+				options: [
+					{
+						displayName: 'Channel Names or IDs',
+						name: 'channelIds',
+						type: 'multiOptions',
+						typeOptions: {
+							loadOptionsMethod: 'getChannels',
+						},
+						default: [],
+						description:
+							'Only fire for these channels. Leave empty for all of them. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+					},
+					{
+						displayName: 'Verify Signature',
+						name: 'verifySignature',
+						type: 'boolean',
+						default: true,
+						description:
+							'Whether to reject deliveries whose webhook-signature does not match the secret handed out when this trigger registered itself. On unless you turn it off here.',
+					},
+				],
 			},
 		],
 	};
@@ -200,12 +214,35 @@ export class NadiaTrigger implements INodeType {
 					return false;
 				}
 
+				// Its deletion failed when the workflow was turned off: it may hold
+				// old settings, so it goes now and create() registers a fresh one.
+				if (webhookData.deletePending) {
+					try {
+						await removeWebhook.call(this, webhookData.webhookId as string);
+					} catch (error) {
+						throw new NodeOperationError(
+							this.getNode(),
+							'Nadia could not delete the previous webhook of this trigger',
+							{
+								description: `${(error as Error).message}. Try again; if it keeps failing, delete the webhook "n8n — ${this.getWorkflow().name || 'workflow'}" in Nadia (Settings → Webhooks), or use an API key that manages its workspace, then activate the workflow again.`,
+							},
+						);
+					}
+					forgetWebhook(webhookData);
+					return false;
+				}
+
 				try {
 					await nadiaApiRequest.call(this, 'GET', `/webhooks/${webhookData.webhookId}`);
 					return true;
-				} catch {
-					delete webhookData.webhookId;
-					delete webhookData.secret;
+				} catch (error) {
+					// Only a 404 says the webhook is gone. On anything else (401, 429,
+					// 5xx, network) it may still deliver: registering a second one would
+					// run the workflow twice per event.
+					if (!isNotFound(error)) {
+						throw asNodeError.call(this, error);
+					}
+					forgetWebhook(webhookData);
 					return false;
 				}
 			},
@@ -213,7 +250,7 @@ export class NadiaTrigger implements INodeType {
 			async create(this: IHookFunctions): Promise<boolean> {
 				const webhookUrl = this.getNodeWebhookUrl('default') as string;
 				const events = this.getNodeParameter('events') as string[];
-				const channelIds = (this.getNodeParameter('channelIds', []) as string[]) || [];
+				const { channelIds } = triggerOptions.call(this);
 				const workflowName = this.getWorkflow().name || 'workflow';
 
 				const body: IDataObject = {
@@ -253,31 +290,19 @@ export class NadiaTrigger implements INodeType {
 				}
 
 				try {
-					// Deactivating the workflow is the user's yes: deleting a webhook
-					// waits for one by default, and without it the webhook would stay
-					// in Nadia, delivering to a URL nobody listens to.
-					const answer = await nadiaConfirmableRequest.call(
-						this,
-						'DELETE',
-						`/webhooks/${webhookData.webhookId}`,
-						{ mode: 'auto' },
-					);
-					if (answer?.needsConfirmation) {
-						this.logger.warn('Nadia did not delete the webhook: it still waits for a yes', {
-							webhookId: webhookData.webhookId,
-						});
-					}
+					await removeWebhook.call(this, webhookData.webhookId as string);
 				} catch (error) {
-					// Already gone on the Nadia side (deleted from the app) — nothing to
-					// clean up, but say so rather than swallow it.
-					this.logger.debug('Nadia webhook already removed', {
+					// Still there: keep its ID, so the next activation deletes it
+					// instead of leaving it to deliver next to a new one.
+					webhookData.deletePending = true;
+					this.logger.warn('Nadia did not delete the webhook, the next activation will', {
 						webhookId: webhookData.webhookId,
 						error: (error as Error).message,
 					});
+					return false;
 				}
 
-				delete webhookData.webhookId;
-				delete webhookData.secret;
+				forgetWebhook(webhookData);
 				return true;
 			},
 		},
@@ -287,7 +312,7 @@ export class NadiaTrigger implements INodeType {
 		const request = this.getRequestObject();
 		const headers = this.getHeaderData() as Record<string, string>;
 		const body = this.getBodyData() as IDataObject;
-		const verify = this.getNodeParameter('verifySignature', true) as boolean;
+		const { verifySignature: verify } = triggerOptions.call(this);
 		const webhookData = this.getWorkflowStaticData('node');
 		const secret = webhookData.secret as string | undefined;
 
@@ -319,12 +344,76 @@ export class NadiaTrigger implements INodeType {
 		// could widen the list — keep the node honest about what it asked for.
 		const wanted = this.getNodeParameter('events') as string[];
 		if (delivery.type && wanted.length && !wanted.includes(delivery.type as string)) {
-			return { noWebhookResponse: false, workflowData: [] };
+			// No workflowData at all: n8n answers 200 and starts no execution (an
+			// empty list would still create one).
+			return {};
 		}
 
 		return {
 			workflowData: [this.helpers.returnJsonArray(delivery)],
 		};
+	}
+}
+
+/** The optional settings, wherever the version of the node keeps them. */
+function triggerOptions(this: IHookFunctions | IWebhookFunctions): {
+	channelIds: string[];
+	verifySignature: boolean;
+} {
+	// Both contexts take (name, fallback); the union of their overloads does not.
+	const read = (name: string, fallback: unknown) =>
+		(this as IHookFunctions).getNodeParameter(name, fallback as never) as unknown;
+	const options = (
+		(this.getNode().typeVersion ?? 1) >= 2
+			? read('additionalOptions', {})
+			: {
+					channelIds: read('channelIds', []),
+					verifySignature: read('verifySignature', true),
+				}
+	) as { channelIds?: string[]; verifySignature?: boolean };
+	return {
+		channelIds: options.channelIds ?? [],
+		verifySignature: options.verifySignature ?? true,
+	};
+}
+
+function isNotFound(error: unknown): boolean {
+	return error instanceof NodeApiError && String(error.httpCode) === '404';
+}
+
+/** An API error stays one; anything else (no credential, a wrong Host) keeps its own message. */
+function asNodeError(this: IHookFunctions, error: unknown): NodeApiError | NodeOperationError {
+	return error instanceof NodeApiError
+		? new NodeApiError(this.getNode(), error as unknown as JsonObject)
+		: new NodeOperationError(this.getNode(), error as Error);
+}
+
+function forgetWebhook(webhookData: IDataObject): void {
+	delete webhookData.webhookId;
+	delete webhookData.secret;
+	delete webhookData.deletePending;
+}
+
+/**
+ * Delete a webhook in Nadia; one that is already gone counts as deleted.
+ * Deactivating the workflow is the user's yes, so a deletion that waits for a
+ * confirmation is confirmed at once.
+ */
+async function removeWebhook(this: IHookFunctions, webhookId: string): Promise<void> {
+	let answer;
+	try {
+		answer = await nadiaConfirmableRequest.call(this, 'DELETE', `/webhooks/${webhookId}`, {
+			mode: 'auto',
+		});
+	} catch (error) {
+		if (isNotFound(error)) return;
+		throw asNodeError.call(this, error);
+	}
+	if (answer?.needsConfirmation) {
+		throw new NodeOperationError(
+			this.getNode(),
+			'Nadia did not delete the webhook: it still waits for a yes',
+		);
 	}
 }
 

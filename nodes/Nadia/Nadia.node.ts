@@ -23,11 +23,16 @@ import {
 	toStringArray,
 	type ConfirmationMode,
 	type NadiaChannel,
+	type NadiaMedia,
 	type NadiaWorkspace,
 } from './GenericFunctions';
+import { legacyFields } from './legacyFields';
 import { uploadBinary, uploadFromUrl } from './Upload';
 
 const POST_OPS = ['createPost'];
+
+// What the Workspace field sends when the channel list is not narrowed.
+const ALL_WORKSPACES = 'all';
 
 // The operations whose route can wait for a yes (Settings › API & MCP).
 const CONFIRMABLE_OPS = ['deletePost'];
@@ -140,9 +145,10 @@ export class Nadia implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Nadia',
 		name: 'nadia',
-		icon: 'file:nadia.svg',
+		icon: { light: 'file:nadia.svg', dark: 'file:nadia.dark.svg' },
 		group: ['output'],
-		version: 1,
+		version: [1, 2],
+		defaultVersion: 2,
 		subtitle: SUBTITLE,
 		description:
 			'Schedule social posts, upload media, read analytics and fill the content board with Nadia',
@@ -168,6 +174,8 @@ export class Nadia implements INodeType {
 				default: 'createPost',
 			},
 
+			...legacyFields(STAGE_OPTIONS),
+
 			// ──────────────────────────────────────────────────────────────
 			// Channel / workspace selection
 			// ──────────────────────────────────────────────────────────────
@@ -178,12 +186,14 @@ export class Nadia implements INodeType {
 				typeOptions: {
 					loadOptionsMethod: 'getWorkspaces',
 				},
-				default: '',
+				required: true,
+				default: 'all',
 				description:
 					'Narrow the channel list to one workspace. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 				displayOptions: {
 					show: {
-						operation: [...POST_OPS, 'getPosts'],
+						'@version': [{ _cnd: { gte: 2 } }],
+						operation: POST_OPS,
 					},
 				},
 			},
@@ -218,6 +228,7 @@ export class Nadia implements INodeType {
 					{ name: 'Now', value: 'now', description: 'Publish as soon as possible' },
 					{ name: 'Draft', value: 'draft', description: 'Save without publishing' },
 				],
+				required: true,
 				default: 'schedule',
 				description: 'Whether to schedule the post, publish it now, or keep it as a draft',
 				displayOptions: {
@@ -228,6 +239,7 @@ export class Nadia implements INodeType {
 				displayName: 'Use Next Free Slot',
 				name: 'useFreeSlot',
 				type: 'boolean',
+				required: true,
 				default: false,
 				description:
 					'Whether to ask Nadia for the next free slot of that channel instead of giving a date',
@@ -255,17 +267,6 @@ export class Nadia implements INodeType {
 				required: true,
 				description:
 					'The post text. Plain text is wrapped in paragraphs; HTML is passed through and sanitized server-side.',
-				displayOptions: {
-					show: { operation: POST_OPS },
-				},
-			},
-			{
-				displayName: 'Media',
-				name: 'media',
-				type: 'json',
-				default: '',
-				description:
-					'Media to attach, as returned by an Upload operation. Both `ID` and `path` are required on each entry.',
 				displayOptions: {
 					show: { operation: POST_OPS },
 				},
@@ -319,6 +320,50 @@ export class Nadia implements INodeType {
 						description: 'The group of existing posts to replace: the posts of that group are deleted and this one takes their place. Leave empty for a new post.',
 					},
 					{
+						displayName: 'Media',
+						name: 'media',
+						type: 'fixedCollection',
+						typeOptions: { multipleValues: true },
+						placeholder: 'Add Media',
+						default: {},
+						description: 'Files to attach, in order, as returned by an Upload operation',
+						displayOptions: { show: { '@version': [{ _cnd: { gte: 2 } }] } },
+						options: [
+							{
+								displayName: 'File',
+								name: 'file',
+								values: [
+									{
+										displayName: 'Media ID',
+										name: 'id',
+										type: 'string',
+										default: '',
+										required: true,
+										description: 'The ID returned by an Upload operation',
+									},
+									{
+										displayName: 'Media Path',
+										name: 'path',
+										type: 'string',
+										default: '',
+										required: true,
+										description: 'The path returned by the same Upload operation',
+									},
+								],
+							},
+						],
+					},
+					{
+						displayName: 'Media Input Field',
+						name: 'mediaField',
+						type: 'string',
+						default: '',
+						placeholder: 'e.g. files',
+						description:
+							'Name of the field of the input item that holds a list of media, each with its ID and path. Use it when the number of files changes from one post to the next.',
+						displayOptions: { show: { '@version': [{ _cnd: { gte: 2 } }] } },
+					},
+					{
 						displayName: 'Shorten Links',
 						name: 'shortLink',
 						type: 'boolean',
@@ -339,39 +384,52 @@ export class Nadia implements INodeType {
 			// Get Posts
 			// ──────────────────────────────────────────────────────────────
 			{
-				displayName: 'Start Date',
-				name: 'startDate',
-				type: 'dateTime',
-				default: '',
-				description: 'Beginning of the window. Defaults to 30 days ago when left empty.',
+				displayName: 'Filters',
+				name: 'filters',
+				type: 'collection',
+				placeholder: 'Add Filter',
+				default: {},
 				displayOptions: {
-					show: { operation: ['getPosts'] },
+					show: { '@version': [{ _cnd: { gte: 2 } }], operation: ['getPosts'] },
 				},
-			},
-			{
-				displayName: 'End Date',
-				name: 'endDate',
-				type: 'dateTime',
-				default: '',
-				description: 'End of the window. Defaults to now when left empty.',
-				displayOptions: {
-					show: { operation: ['getPosts'] },
-				},
-			},
-			{
-				displayName: 'Channel Name or ID',
-				name: 'postsChannelId',
-				type: 'options',
-				typeOptions: {
-					loadOptionsMethod: 'getChannels',
-					loadOptionsDependsOn: ['workspaceId'],
-				},
-				default: '',
-				description:
-					'Only return posts of this channel. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
-				displayOptions: {
-					show: { operation: ['getPosts'] },
-				},
+				options: [
+					{
+						displayName: 'Channel Name or ID',
+						name: 'channelId',
+						type: 'options',
+						typeOptions: {
+							loadOptionsMethod: 'getChannels',
+						},
+						default: '',
+						description:
+							'Only return posts of this channel. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+					},
+					{
+						displayName: 'End Date',
+						name: 'endDate',
+						type: 'dateTime',
+						default: '',
+						description: 'End of the window. Defaults to now when left empty.',
+					},
+					{
+						displayName: 'Start Date',
+						name: 'startDate',
+						type: 'dateTime',
+						default: '',
+						description: 'Beginning of the window. Defaults to 30 days ago when left empty.',
+					},
+					{
+						displayName: 'Workspace Name or ID',
+						name: 'workspaceId',
+						type: 'options',
+						typeOptions: {
+							loadOptionsMethod: 'getWorkspaces',
+						},
+						default: 'all',
+						description:
+							'Only return posts of this workspace. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+					},
+				],
 			},
 
 			// ──────────────────────────────────────────────────────────────
@@ -411,6 +469,7 @@ export class Nadia implements INodeType {
 						description: 'Send the token of an earlier preview: the action runs',
 					},
 				],
+				required: true,
 				default: 'preview',
 				description:
 					'In Nadia, Settings › API & MCP, an action can wait for a yes (by default, every deletion does). See https://usenadia.com/docs/public-api/confirmations.',
@@ -488,6 +547,7 @@ export class Nadia implements INodeType {
 				name: 'stage',
 				type: 'options',
 				options: STAGE_OPTIONS,
+				required: true,
 				default: 'IDEA',
 				description: 'Column of the board the card goes to',
 				displayOptions: {
@@ -495,15 +555,24 @@ export class Nadia implements INodeType {
 				},
 			},
 			{
-				displayName: 'Column',
-				name: 'stageFilter',
-				type: 'options',
-				options: [{ name: 'All', value: '' }, ...STAGE_OPTIONS],
-				default: '',
-				description: 'Only return the cards of this column',
+				displayName: 'Filters',
+				name: 'cardFilters',
+				type: 'collection',
+				placeholder: 'Add Filter',
+				default: {},
 				displayOptions: {
-					show: { operation: ['getContents'] },
+					show: { '@version': [{ _cnd: { gte: 2 } }], operation: ['getContents'] },
 				},
+				options: [
+					{
+						displayName: 'Column',
+						name: 'stage',
+						type: 'options',
+						options: STAGE_OPTIONS,
+						default: 'IDEA',
+						description: 'Only return the cards of this column',
+					},
+				],
 			},
 			{
 				displayName: 'Card Fields',
@@ -572,6 +641,7 @@ export class Nadia implements INodeType {
 				displayName: 'Days',
 				name: 'days',
 				type: 'number',
+				required: true,
 				default: 30,
 				description: 'How many days of analytics to ask for',
 				displayOptions: {
@@ -590,7 +660,7 @@ export class Nadia implements INodeType {
 					'GET',
 					'/integrations',
 					undefined,
-					workspaceId ? { workspace: workspaceId } : undefined,
+					isOneWorkspace(workspaceId) ? { workspace: workspaceId } : undefined,
 				);
 
 				return (channels || [])
@@ -605,10 +675,10 @@ export class Nadia implements INodeType {
 
 			async getWorkspaces(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
 				const workspaces: NadiaWorkspace[] = await nadiaApiRequest.call(this, 'GET', '/workspaces');
-				// The field is optional and defaults to '': without an entry of that
-				// value n8n flags the empty default as « not supported ».
+				// Without an entry holding the field's default, n8n flags that default
+				// as « not supported ». It was '' in version 1.
 				return [
-					{ name: 'All Workspaces', value: '' },
+					{ name: 'All Workspaces', value: isVersion2(this.getNode()) ? ALL_WORKSPACES : '' },
 					...(workspaces || []).map((workspace) => ({ name: workspace.name, value: workspace.id })),
 				];
 			},
@@ -680,7 +750,11 @@ export class Nadia implements INodeType {
 						stage,
 					});
 				} else if (operation === 'getContents') {
-					const stage = this.getNodeParameter('stageFilter', i, '') as string;
+					const stage = (
+						isVersion2(this.getNode())
+							? (this.getNodeParameter('cardFilters', i, {}) as IDataObject).stage
+							: this.getNodeParameter('stageFilter', i, '')
+					) as string | undefined;
 					const cards: IDataObject[] = await nadiaApiRequest.call(this, 'GET', '/contents');
 					responseData = (cards || []).filter((card) => !stage || card.stage === stage);
 				} else if (operation === 'moveContent') {
@@ -729,11 +803,10 @@ export class Nadia implements INodeType {
 					responseData = settings?.output ?? settings;
 				} else if (operation === 'getPosts') {
 					const fallback = defaultDateRange(30);
-					const startDate =
-						(this.getNodeParameter('startDate', i, '') as string) || fallback.startDate;
-					const endDate = (this.getNodeParameter('endDate', i, '') as string) || fallback.endDate;
-					const channelId = this.getNodeParameter('postsChannelId', i, '') as string;
-					const workspaceId = this.getNodeParameter('workspaceId', i, '') as string;
+					const filters = postFilters.call(this, i);
+					const startDate = filters.startDate || fallback.startDate;
+					const endDate = filters.endDate || fallback.endDate;
+					const { channelId, workspaceId } = filters;
 
 					const response = await nadiaApiRequest.call(this, 'GET', '/posts', undefined, {
 						startDate,
@@ -741,7 +814,7 @@ export class Nadia implements INodeType {
 						...(channelId ? { integration: channelId } : {}),
 						// `group` on this route is the publication group (the posts sent
 						// together), not the workspace: the workspace goes in `workspace`.
-						...(workspaceId ? { workspace: workspaceId } : {}),
+						...(isOneWorkspace(workspaceId) ? { workspace: workspaceId } : {}),
 					});
 					responseData = response?.posts ?? response;
 				} else if (operation === 'getWorkspaces') {
@@ -775,6 +848,8 @@ export class Nadia implements INodeType {
 				// error keeps its HTTP context; a plain Error from a validation helper
 				// (parseMedia…) gains the node and the item.
 				if (error instanceof NodeApiError) {
+					// The constructor returns that same error: the item goes on it here.
+					error.context = { ...error.context, itemIndex: i };
 					throw new NodeApiError(this.getNode(), error as unknown as JsonObject);
 				}
 				throw new NodeOperationError(this.getNode(), error as Error, { itemIndex: i });
@@ -785,8 +860,59 @@ export class Nadia implements INodeType {
 	}
 }
 
-// The fields of the collection that were actually filled, as the API names
-// them. An empty collection sends nothing, so an update leaves the card as is.
+/** Version 2 holds its optional fields in collections (see legacyFields.ts). */
+function isVersion2(node: { typeVersion?: number }): boolean {
+	return (node.typeVersion ?? 1) >= 2;
+}
+
+function isOneWorkspace(workspaceId: string | undefined): boolean {
+	return !!workspaceId && workspaceId !== ALL_WORKSPACES;
+}
+
+interface PostFilters {
+	startDate?: string;
+	endDate?: string;
+	channelId?: string;
+	workspaceId?: string;
+}
+
+/** The filters of Get Posts, wherever the version of the node keeps them. */
+function postFilters(this: IExecuteFunctions, i: number): PostFilters {
+	if (isVersion2(this.getNode())) {
+		return this.getNodeParameter('filters', i, {}) as PostFilters;
+	}
+	return {
+		startDate: this.getNodeParameter('startDate', i, '') as string,
+		endDate: this.getNodeParameter('endDate', i, '') as string,
+		channelId: this.getNodeParameter('postsChannelId', i, '') as string,
+		workspaceId: this.getNodeParameter('workspaceId', i, '') as string,
+	};
+}
+
+/** The media of a post: the files listed in the node, then those of the input field. */
+function postMedia(this: IExecuteFunctions, i: number, additionalFields: IDataObject): NadiaMedia[] {
+	if (!isVersion2(this.getNode())) {
+		return parseMedia(this.getNodeParameter('media', i, ''));
+	}
+
+	const listed = parseMedia((additionalFields.media as IDataObject | undefined)?.file ?? []);
+	const field = String(additionalFields.mediaField ?? '').trim();
+	if (!field) {
+		return listed;
+	}
+
+	const value = this.getInputData()[i].json[field];
+	if (value === undefined || value === null) {
+		// A post silently sent without its image is worse than an error.
+		throw new NodeOperationError(
+			this.getNode(),
+			`The input item has no field "${field}" to read the media from`,
+			{ itemIndex: i },
+		);
+	}
+	return [...listed, ...parseMedia(value)];
+}
+
 /** The Confirmation option of an item: how a `428` is handled. */
 function confirmation(
 	this: IExecuteFunctions,
@@ -798,6 +924,8 @@ function confirmation(
 		: { mode };
 }
 
+// The fields of the collection that were actually filled, as the API names
+// them. An empty collection sends nothing, so an update leaves the card as is.
 function cardFields(this: IExecuteFunctions, i: number): IDataObject {
 	const fields = this.getNodeParameter('cardFields', i, {}) as IDataObject;
 	const body: IDataObject = {};
@@ -822,7 +950,6 @@ async function createPost(this: IExecuteFunctions, i: number): Promise<IDataObje
 	const channelId = this.getNodeParameter('channelId', i) as string;
 	const type = this.getNodeParameter('type', i) as 'schedule' | 'now' | 'draft';
 	const content = this.getNodeParameter('content', i) as string;
-	const rawMedia = this.getNodeParameter('media', i, '') as unknown;
 	const settingsParam = this.getNodeParameter('settings', i, {}) as {
 		value?: IDataObject | null;
 	};
@@ -830,7 +957,7 @@ async function createPost(this: IExecuteFunctions, i: number): Promise<IDataObje
 
 	let media;
 	try {
-		media = parseMedia(rawMedia);
+		media = postMedia.call(this, i, additionalFields);
 	} catch (error) {
 		throw new NodeOperationError(this.getNode(), (error as Error).message, { itemIndex: i });
 	}

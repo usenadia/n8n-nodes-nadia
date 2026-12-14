@@ -125,7 +125,14 @@ describe('webhookMethods', () => {
 		const { context } = makeHook({
 			staticData,
 			helpers: {
-				httpRequestWithAuthentication: jest.fn().mockRejectedValue(new Error('404')),
+				httpRequestWithAuthentication: jest
+					.fn()
+					.mockRejectedValue(
+						// The shape n8n's helper really throws: an Axios error.
+						Object.assign(new Error('Request failed with status code 404'), {
+							response: { status: 404, data: { msg: 'Webhook not found' } },
+						}),
+					),
 			},
 		});
 
@@ -134,6 +141,103 @@ describe('webhookMethods', () => {
 		);
 		expect(staticData.webhookId).toBeUndefined();
 		expect(staticData.secret).toBeUndefined();
+	});
+
+	// The review of 0.5.0: any error used to read as « missing », so n8n
+	// registered a second webhook while the first kept delivering.
+	it.each([
+		['401', { httpCode: '401' }],
+		['429', { httpCode: '429' }],
+		['500', { response: { status: 500 } }],
+		['a network error', { code: 'ECONNRESET' }],
+	])('keeps the webhook and throws on %s', async (_label, shape) => {
+		const staticData: Record<string, unknown> = { webhookId: 'wh-1', secret: SECRET };
+		const { context } = makeHook({
+			staticData,
+			helpers: {
+				httpRequestWithAuthentication: jest
+					.fn()
+					.mockRejectedValue(Object.assign(new Error('boom'), shape)),
+			},
+		});
+
+		await expect(node.webhookMethods.default.checkExists.call(context as never)).rejects.toThrow();
+		expect(staticData).toEqual({ webhookId: 'wh-1', secret: SECRET });
+	});
+
+	it('keeps a webhook whose deletion failed, and deletes it on the next activation', async () => {
+		const staticData: Record<string, unknown> = { webhookId: 'wh-1', secret: SECRET };
+		const logger = { warn: jest.fn(), debug: jest.fn() };
+		const { context, httpRequestWithAuthentication } = makeHook({ staticData, logger });
+		httpRequestWithAuthentication.mockImplementationOnce(async (_c: string, req: never) =>
+			answer(req, 503, { msg: 'down' }),
+		);
+
+		await expect(node.webhookMethods.default.delete.call(context as never)).resolves.toBe(false);
+		expect(staticData).toMatchObject({ webhookId: 'wh-1', deletePending: true });
+
+		await expect(node.webhookMethods.default.checkExists.call(context as never)).resolves.toBe(
+			false,
+		);
+		expect(httpRequestWithAuthentication.mock.calls[1][1]).toMatchObject({
+			method: 'DELETE',
+			url: 'https://h/api/public/v1/webhooks/wh-1',
+		});
+		expect(staticData).toEqual({});
+	});
+
+	it('says what to do when the pending deletion keeps failing', async () => {
+		const staticData: Record<string, unknown> = { webhookId: 'wh-1', deletePending: true };
+		const { context, httpRequestWithAuthentication } = makeHook({ staticData });
+		httpRequestWithAuthentication.mockImplementation(async (_c: string, req: never) =>
+			answer(req, 403, { msg: 'Forbidden' }),
+		);
+
+		await expect(
+			node.webhookMethods.default.checkExists.call(context as never),
+		).rejects.toMatchObject({
+			message: 'Nadia could not delete the previous webhook of this trigger',
+			description: expect.stringContaining('Settings → Webhooks'),
+		});
+		expect(staticData.webhookId).toBe('wh-1');
+	});
+
+	it('counts a webhook already gone as deleted', async () => {
+		const staticData: Record<string, unknown> = { webhookId: 'wh-1', secret: SECRET };
+		const { context, httpRequestWithAuthentication } = makeHook({ staticData });
+		httpRequestWithAuthentication.mockImplementationOnce(async (_c: string, req: never) =>
+			answer(req, 404, { msg: 'Webhook not found' }),
+		);
+
+		await expect(node.webhookMethods.default.delete.call(context as never)).resolves.toBe(true);
+		expect(staticData).toEqual({});
+	});
+
+	it('reads the channels from Additional Options in version 2', async () => {
+		const { context, httpRequestWithAuthentication } = makeHook({
+			getNode: () => ({ name: 'Nadia Trigger', typeVersion: 2 }),
+			getNodeParameter: (name: string, fallback?: unknown) =>
+				name === 'events'
+					? ['post.published']
+					: name === 'additionalOptions'
+						? { channelIds: ['c1'] }
+						: fallback,
+		});
+
+		await node.webhookMethods.default.create.call(context as never);
+
+		expect(httpRequestWithAuthentication.mock.calls[0][1].body.integrations).toEqual([{ id: 'c1' }]);
+	});
+
+	it('reads the channels from the node itself in version 1', async () => {
+		const { context, httpRequestWithAuthentication } = makeHook({
+			getNodeParameter: (name: string, fallback?: unknown) =>
+				name === 'events' ? ['post.published'] : name === 'channelIds' ? ['c9'] : fallback,
+		});
+
+		await node.webhookMethods.default.create.call(context as never);
+
+		expect(httpRequestWithAuthentication.mock.calls[0][1].body.integrations).toEqual([{ id: 'c9' }]);
 	});
 
 	it('deletes the webhook on deactivation', async () => {
@@ -236,12 +340,28 @@ describe('webhook()', () => {
 		expect(result.workflowData).toEqual([[{ json: body }]]);
 	});
 
+	it('verifies by default in version 2, and not when the option is turned off', async () => {
+		const v2 = (options: Record<string, unknown>) => ({
+			...makeWebhook(body, {}),
+			getNode: () => ({ name: 'Nadia Trigger', typeVersion: 2 }),
+			getNodeParameter: (name: string, fallback?: unknown) =>
+				name === 'events' ? ['post.published'] : name === 'additionalOptions' ? options : fallback,
+		});
+
+		await expect(node.webhook.call(v2({}) as never)).resolves.toEqual({ noWebhookResponse: true });
+		expect(response.status).toHaveBeenCalledWith(400);
+
+		const result = await node.webhook.call(v2({ verifySignature: false }) as never);
+		expect(result.workflowData).toEqual([[{ json: body }]]);
+	});
+
 	it('drops an event the node did not subscribe to', async () => {
 		const other = { type: 'dm.received', id: 'd2', timestamp: '', workspace_id: null, data: {} };
 		const context = makeWebhook(other, signed('d2', other));
 
 		const result = await node.webhook.call(context as never);
 
-		expect(result.workflowData).toEqual([]);
+		// Nothing to run: n8n answers 200 and creates no execution.
+		expect(result).toEqual({});
 	});
 });

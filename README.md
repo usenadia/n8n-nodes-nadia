@@ -24,7 +24,7 @@ default (the install answers "is not vetted for installation"): start n8n with
 ## Compatibility
 
 Works on n8n 2.x and 3.x. Version 0.5.0 was installed from npm and run on
-n8n 3.5.6 (credential test, actions, Trigger with signed deliveries); the
+n8n 3.5.6, version 0.7.0 was loaded on it (credential test, actions, Trigger with signed deliveries); the
 package is checked with the n8n 3 toolchain (`@n8n/node-cli` 1.5,
 `n8n-workflow` 3.x, `@n8n/scan-community-package` 1.x). Requires Node.js 20.15
 or later.
@@ -60,12 +60,9 @@ channel's posting schedule. The channel's own settings (TikTok posting method, I
 post type…) appear below once the channel is picked.
 
 **Post with an image.** Put an **Upload File From URL** (or **Upload File**,
-for binary data from a previous node) before **Create Post**, and pass its
-output to **Media**:
-
-```
-{{ JSON.stringify([{ id: $json.id, path: $json.path }]) }}
-```
+for binary data from a previous node) before **Create Post**. In **Create
+Post**, open **Additional Fields → Media**, add a file and map its two fields:
+**Media ID** `{{ $json.id }}` and **Media Path** `{{ $json.path }}`.
 
 **React to what happens on your accounts.** Add a **Nadia Trigger**, tick the
 events you want, and publish (activate) the workflow. Each delivery is one item: the
@@ -158,15 +155,29 @@ stay in step with the app without a release here.
 
 ### Attaching media
 
-Chain an **Upload File** (or **Upload File From URL**) node and pass its output
-to the **Media** field. Both `id` and `path` are required on each entry — the
-node refuses ids alone rather than scheduling a post without its image.
+Chain an **Upload File** (or **Upload File From URL**) node, then under
+**Additional Fields → Media** add one file per upload, with its **Media ID**
+and **Media Path**. Both are required — the node refuses an ID alone rather
+than scheduling a post without its image. When the number of files changes
+from one post to the next, use **Additional Fields → Media Input Field**
+instead: the name of a field of the input item that holds a list of
+`{ id, path }` objects.
+
+### Version 2 of the nodes (0.7.0)
+
+Since 0.7.0 both nodes are at version 2: every optional field sits in a
+collection (**Additional Fields**, **Filters**, **Additional Options**), and
+**Media** is typed fields instead of JSON. A workflow built before keeps its
+version 1 nodes, with the same fields and the same behaviour: nothing to
+change. A node added from 0.7.0 on is version 2.
 
 ## Trigger
 
-Pick the events and, optionally, the channels. On activation the node registers
-a webhook on your account and stores the signing secret; on deactivation it
-removes it.
+Pick the events and, optionally, the channels (**Additional Options →
+Channels**). On activation the node registers a webhook on your account and
+stores the signing secret; on deactivation it removes it. If Nadia cannot be
+reached when n8n checks the webhook, the activation fails with the error
+instead of registering a second one.
 
 Every delivery is an envelope:
 
@@ -184,7 +195,7 @@ and is signed as [Standard Webhooks](https://www.standardwebhooks.com) says:
 `webhook-signature` is `v1,` plus the base64 HMAC-SHA256 of
 `<webhook-id>.<webhook-timestamp>.<raw body>`, keyed with the secret's part
 after `whsec_` decoded from base64. The node checks it by default; turn
-**Verify Signature** off only if you put something in front of n8n that
+**Additional Options → Verify Signature** off only if you put something in front of n8n that
 rewrites the body. The `data` of each event:
 [usenadia.com/docs/public-api/webhooks/overview](https://usenadia.com/docs/public-api/webhooks/overview#what-each-event-carries).
 

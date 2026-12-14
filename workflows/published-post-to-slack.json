@@ -53,13 +53,12 @@
         "events": [
           "post.published"
         ],
-        "channelIds": [],
-        "verifySignature": true
+        "additionalOptions": {}
       },
       "id": "on-published-post",
       "name": "On published post",
       "type": "n8n-nodes-nadia.nadiaTrigger",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         0,
         0
