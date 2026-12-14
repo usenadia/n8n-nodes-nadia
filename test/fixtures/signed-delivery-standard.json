@@ -1,0 +1,29 @@
+{
+  "$comment": "Contract fixture of the standard signature (plan 142, Standard Webhooks): signed string = `<webhook-id>.<webhook-timestamp>.<raw body>`, HMAC-SHA256 keyed with the base64 decoding of the secret after `whsec_`, base64, prefixed `v1,`. Consumed by the server test (internal/core/webhooks TestStandardDeliveryFixture), the Node SDK, the Python SDK, the Zapier hook tests (its copy in apps/integrations/zapier/test/fixtures, held equal by test/package.test.js) and the n8n Trigger tests (its copy in apps/integrations/n8n/test/fixtures, held equal by scripts/check-n8n-contract.mjs): change one, change all. The old format's fixture is signed-delivery.json (endpoints of before plan 142; Zapier and n8n still accept it).",
+  "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+  "headers": {
+    "webhook-id": "0f5b2c1e-7d3a-4c2b-9e8f-123456789abc",
+    "webhook-timestamp": "1760000000",
+    "webhook-signature": "v1,v2RTPG903akpAp09WbBvjlVXcenOM4WXA7gay779fY8="
+  },
+  "body": "{\"type\":\"post.published\",\"id\":\"0f5b2c1e-7d3a-4c2b-9e8f-123456789abc\",\"timestamp\":\"2026-10-09T08:53:20.000Z\",\"workspace_id\":\"ws_fixture\",\"data\":{\"id\":\"post_fixture\",\"integration\":{\"id\":\"chan_fixture\",\"providerIdentifier\":\"instagram-standalone\"},\"releaseURL\":\"https://www.instagram.com/p/FIXTURE/\"}}",
+  "delivery": {
+    "type": "post.published",
+    "id": "0f5b2c1e-7d3a-4c2b-9e8f-123456789abc",
+    "timestamp": "2026-10-09T08:53:20.000Z",
+    "workspace_id": "ws_fixture",
+    "data": {
+      "id": "post_fixture",
+      "integration": {
+        "id": "chan_fixture",
+        "providerIdentifier": "instagram-standalone"
+      },
+      "releaseURL": "https://www.instagram.com/p/FIXTURE/"
+    }
+  },
+  "tampered": {
+    "body": "{\"type\":\"post.published\",\"id\":\"0f5b2c1e-7d3a-4c2b-9e8f-123456789abc\",\"timestamp\":\"2026-10-09T08:53:20.000Z\",\"workspace_id\":\"ws_fixture\",\"data\":{\"id\":\"post_tampered\",\"integration\":{\"id\":\"chan_fixture\",\"providerIdentifier\":\"instagram-standalone\"},\"releaseURL\":\"https://www.instagram.com/p/FIXTURE/\"}}",
+    "wrongSecret": "whsec_dGhpcyBpcyBub3QgdGhlIHNlY3JldCBhdCBhbGw=",
+    "staleTimestamp": "1700000000"
+  }
+}

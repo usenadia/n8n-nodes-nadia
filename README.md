@@ -9,7 +9,7 @@ Two nodes ship in this package:
 | Node | What it does |
 |---|---|
 | **Nadia** | actions — create posts, upload media, list channels, read analytics. Also available to the AI Agent as a tool. |
-| **Nadia Trigger** | starts a workflow on `post.published`, `comment.received`, `dm.received`, `automation.triggered` or `automation.email_captured`. It registers its own webhook, so there is nothing to set up in the app. |
+| **Nadia Trigger** | starts a workflow on a Nadia event: a post published, failed or scheduled, a post sent for approval, approved or refused, a channel to reconnect, a comment, a DM, an automation (19 events). It registers its own webhook, so there is nothing to set up in the app. |
 
 ## Installation
 
@@ -172,22 +172,26 @@ Every delivery is an envelope:
 
 ```json
 {
+  "type": "post.failed",
   "id": "4f2…",
-  "event": "post.published",
-  "occurredAt": "2026-09-22T10:00:00.000Z",
-  "organizationId": "org_…",
+  "timestamp": "2026-12-14T10:00:00.000Z",
+  "workspace_id": "…",
   "data": { }
 }
 ```
 
-and is signed. `X-Nadia-Signature` is `sha256=` plus the HMAC of
-`<X-Nadia-Timestamp>.<raw body>`. The node checks it by default; turn
+and is signed as [Standard Webhooks](https://www.standardwebhooks.com) says:
+`webhook-signature` is `v1,` plus the base64 HMAC-SHA256 of
+`<webhook-id>.<webhook-timestamp>.<raw body>`, keyed with the secret's part
+after `whsec_` decoded from base64. The node checks it by default; turn
 **Verify Signature** off only if you put something in front of n8n that
-rewrites the body.
+rewrites the body. The `data` of each event:
+[usenadia.com/docs/public-api/webhooks/overview](https://usenadia.com/docs/public-api/webhooks/overview#what-each-event-carries).
 
 A delivery that fails the check starts no execution: the node answers **401**
 (signature does not match) or **400** (signature headers missing). Nadia does
-not retry a 4xx, so a wrong secret costs one request, not four.
+not retry a 4xx (other than 408 and 429), so a wrong secret costs one request,
+not eight.
 
 ## Development
 

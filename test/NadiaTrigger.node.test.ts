@@ -1,14 +1,27 @@
 import { createHmac } from 'crypto';
 import { NadiaTrigger } from '../nodes/NadiaTrigger/NadiaTrigger.node';
+import fixture from './fixtures/signed-delivery-standard.json';
 
 const node = new NadiaTrigger();
 
-const SECRET = 'whsec_test';
+// The fixture's secret, a `whsec_` + base64 one as Nadia hands out.
+const SECRET = fixture.secret;
 
-const sign = (timestamp: string, body: unknown) =>
-	`sha256=${createHmac('sha256', SECRET)
-		.update(`${timestamp}.${JSON.stringify(body)}`)
-		.digest('hex')}`;
+// Standard Webhooks: `v1,` + base64 HMAC of `<id>.<timestamp>.<body>`, keyed
+// with the base64 after `whsec_`.
+const sign = (id: string, timestamp: string, body: unknown) =>
+	`v1,${createHmac('sha256', Buffer.from(SECRET.slice(6), 'base64'))
+		.update(`${id}.${timestamp}.${JSON.stringify(body)}`)
+		.digest('base64')}`;
+
+const signed = (id: string, body: unknown) => {
+	const timestamp = '1700000000';
+	return {
+		'webhook-id': id,
+		'webhook-timestamp': timestamp,
+		'webhook-signature': sign(id, timestamp, body),
+	};
+};
 
 describe('NadiaTrigger description', () => {
 	it('is a trigger with no input and one webhook', () => {
@@ -20,13 +33,29 @@ describe('NadiaTrigger description', () => {
 	it('offers every event the backend emits', () => {
 		const events = node.description.properties.find((p) => p.name === 'events');
 		// Listed alphabetically by label, as the n8n linter requires.
-		expect((events?.options as Array<{ value: string }>).map((o) => o.value).sort()).toEqual([
+		const options = events?.options as Array<{ name: string; value: string }>;
+		expect(options.map((o) => o.value).sort()).toEqual([
+			'account.connected',
+			'account.disconnected',
+			'account.needs_reconnect',
+			'approval.approved',
+			'approval.rejected',
+			'approval.requested',
 			'automation.email_captured',
 			'automation.triggered',
 			'comment.received',
 			'dm.received',
+			'inbox.updated',
+			'post.account_failed',
+			'post.account_published',
+			'post.deleted',
+			'post.failed',
+			'post.partially_published',
 			'post.published',
+			'post.scheduled',
+			'team.member_joined',
 		]);
+		expect(options.map((o) => o.name)).toEqual(options.map((o) => o.name).sort());
 	});
 });
 
@@ -163,14 +192,16 @@ describe('webhook()', () => {
 		response.json.mockReset();
 	});
 
-	const body = { id: 'd1', event: 'post.published', data: { id: 'post-1' } };
+	const body = {
+		type: 'post.published',
+		id: 'd1',
+		timestamp: '2026-12-14T09:00:00.000Z',
+		workspace_id: null,
+		data: { id: 'post-1' },
+	};
 
 	it('accepts a correctly signed delivery', async () => {
-		const timestamp = '1700000000';
-		const context = makeWebhook(body, {
-			'x-nadia-signature': sign(timestamp, body),
-			'x-nadia-timestamp': timestamp,
-		});
+		const context = makeWebhook(body, signed('d1', body));
 
 		const result = await node.webhook.call(context as never);
 
@@ -179,8 +210,9 @@ describe('webhook()', () => {
 
 	it('rejects a forged signature', async () => {
 		const context = makeWebhook(body, {
-			'x-nadia-signature': 'sha256=deadbeef',
-			'x-nadia-timestamp': '1700000000',
+			'webhook-id': 'd1',
+			'webhook-timestamp': '1700000000',
+			'webhook-signature': 'v1,ZGVhZGJlZWY=',
 		});
 
 		// Answered by the node, not thrown: a 500 would be retried by Nadia.
@@ -205,12 +237,8 @@ describe('webhook()', () => {
 	});
 
 	it('drops an event the node did not subscribe to', async () => {
-		const other = { id: 'd2', event: 'dm.received', data: {} };
-		const timestamp = '1700000000';
-		const context = makeWebhook(other, {
-			'x-nadia-signature': sign(timestamp, other),
-			'x-nadia-timestamp': timestamp,
-		});
+		const other = { type: 'dm.received', id: 'd2', timestamp: '', workspace_id: null, data: {} };
+		const context = makeWebhook(other, signed('d2', other));
 
 		const result = await node.webhook.call(context as never);
 

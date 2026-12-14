@@ -1,11 +1,12 @@
 import { NadiaTrigger } from '../nodes/NadiaTrigger/NadiaTrigger.node';
-// A byte-for-byte copy of the shared contract fixture that the server, the SDKs
-// and this node all replay (nadia monorepo:
-// apps/server/contract/signed-delivery.json).
-// It is copied rather than read by path because this package is published from
-// a mirror that holds this folder alone. `node scripts/check-n8n-contract.mjs`
-// fails when the two copies drift.
-import fixture from './fixtures/signed-delivery.json';
+// Byte-for-byte copies of the shared contract fixtures that the server, the
+// SDKs and this node all replay (nadia monorepo: apps/server/contract/
+// signed-delivery-standard.json, and signed-delivery.json for the format of
+// before). They are copied rather than read by path because this package is
+// published from a mirror that holds this folder alone.
+// `node scripts/check-n8n-contract.mjs` fails when the copies drift.
+import fixture from './fixtures/signed-delivery-standard.json';
+import before from './fixtures/signed-delivery.json';
 
 const node = new NadiaTrigger();
 
@@ -51,7 +52,7 @@ const deliver = ({
 };
 
 // A refused delivery is answered 401 by the node itself and starts nothing: a
-// thrown error would become a 500, which Nadia retries three times for nothing.
+// thrown error would become a 500, which Nadia retries for about 41 hours for nothing.
 const refused = { noWebhookResponse: true, status: 401, error: 'Nadia signature does not match' };
 
 describe('signed delivery contract (shared fixture)', () => {
@@ -87,12 +88,63 @@ describe('signed delivery contract (shared fixture)', () => {
 		).resolves.toMatchObject(refused);
 	});
 
-	// The timestamp is part of what is signed: swapping it breaks the signature.
+	// The timestamp and the id are part of what is signed: swapping one breaks the signature.
 	it('rejects a delivery whose timestamp was swapped', async () => {
 		const headers = {
 			...lowerCase(fixture.headers),
-			'x-nadia-timestamp': fixture.tampered.staleTimestamp,
+			'webhook-timestamp': fixture.tampered.staleTimestamp,
 		};
 		await expect(deliver({ rawBody: fixture.body, headers })).resolves.toMatchObject(refused);
+	});
+
+	it('rejects a delivery whose webhook-id was swapped', async () => {
+		const headers = { ...lowerCase(fixture.headers), 'webhook-id': 'another-id' };
+		await expect(deliver({ rawBody: fixture.body, headers })).resolves.toMatchObject(refused);
+	});
+
+	it('accepts a header that carries several signatures', async () => {
+		const headers = {
+			...lowerCase(fixture.headers),
+			'webhook-signature': `v1,bm90IHRoaXMgb25l ${fixture.headers['webhook-signature']}`,
+		};
+		const result = await deliver({ rawBody: fixture.body, headers });
+		expect(result.workflowData).toEqual([[{ json: fixture.delivery }]]);
+	});
+});
+
+// A Nadia server of before, and the webhooks registered with it, still sign
+// with X-Nadia-Signature and send `event` / `occurredAt`: accepted, and handed
+// on in today's envelope.
+describe('signed delivery of before (shared fixture)', () => {
+	const old = { headers: lowerCase(before.headers), secret: before.secret };
+
+	it('accepts it and outputs it in the envelope of today', async () => {
+		const result = await deliver({ rawBody: before.body, ...old });
+		expect(result.workflowData).toEqual([
+			[
+				{
+					json: {
+						type: before.delivery.event,
+						id: before.delivery.id,
+						timestamp: before.delivery.occurredAt,
+						workspace_id: null,
+						data: before.delivery.data,
+					},
+				},
+			],
+		]);
+	});
+
+	it('rejects a tampered body', async () => {
+		await expect(deliver({ rawBody: before.tampered.body, ...old })).resolves.toMatchObject(
+			refused,
+		);
+	});
+
+	it('rejects a delivery whose timestamp was swapped', async () => {
+		const headers = { ...old.headers, 'x-nadia-timestamp': before.tampered.staleTimestamp };
+		await expect(
+			deliver({ rawBody: before.body, headers, secret: before.secret }),
+		).resolves.toMatchObject(refused);
 	});
 });
