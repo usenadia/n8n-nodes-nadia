@@ -34,8 +34,9 @@ submission: exactly one yellow overview sticky of 100–300 words containing
 pointing at a node that exists. It also checks the rules for templates built on
 a community node and the hygiene n8n asks of every template:
 
-- the overview sticky carries the **"Self-hosted n8n only"** disclaimer (the
-  node is not verified yet, so n8n Cloud cannot install it);
+- the overview sticky names the community node and says it is **verified by
+  n8n** (since 2026-12-15), and never asks for
+  `N8N_UNVERIFIED_PACKAGES_ENABLED`: n8n 3.0 turned that setting off;
 - no node keeps its default name (`Google Sheets`, `Nadia`, `HTTP Request`…);
 - no `webhookId` (a fixed one collides between two imports), no API key typed
   into an HTTP header (use a credential), no picked spreadsheet, Slack channel
@@ -57,6 +58,10 @@ the line since then:
   Output Data" on a node with several outputs.
 
 All four templates were imported into n8n 3.5.6 and run there on 2026-12-13.
+The Mailchimp one was run again on 2026-12-15 on a fresh n8n 3.5.6 with the
+default settings: node 0.7.0 installed from npm, five cases (new address, known
+address, malformed address, wrong signature, second contact) against a fake
+Nadia API and a fake Mailchimp.
 Refresh against a newer n8n the same way: read each node's latest version in
 the container, bump the template and the table together.
 

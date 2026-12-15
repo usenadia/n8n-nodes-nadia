@@ -13,13 +13,10 @@ Two nodes ship in this package:
 
 ## Installation
 
-On a self-hosted n8n: Settings → **Community Nodes** → **Install** →
-`n8n-nodes-nadia`. See n8n's
+The node is verified by n8n, on n8n Cloud and self-hosted: search for "Nadia" in
+the nodes panel and click **Install**. On a self-hosted n8n, Settings →
+**Community Nodes** → **Install** → `n8n-nodes-nadia` works too. See n8n's
 [community nodes installation guide](https://docs.n8n.io/integrations/community-nodes/installation-and-management/).
-
-On n8n 3, installing a community node that n8n has not verified yet is off by
-default (the install answers "is not vetted for installation"): start n8n with
-`N8N_UNVERIFIED_PACKAGES_ENABLED=true`.
 
 ## Compatibility
 
