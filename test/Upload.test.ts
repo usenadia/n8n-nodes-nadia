@@ -365,11 +365,11 @@ describe('Upload From URL (plan 65)', () => {
 	it('throws the error the call would have answered when the import failed', async () => {
 		const { run } = await runFromUrl([
 			RUNNING,
-			{ ...RUNNING, status: 'failed', error: { statusCode: 400, msg: 'Failed to fetch URL' } },
+			{ ...RUNNING, status: 'failed', error: { statusCode: 400, msg: 'URL_UNREACHABLE: The URL answered 403. A signed URL may have expired: ask for a fresh one.' } },
 		]);
 		const err = await run().catch((e: unknown) => e);
 		expect(err).toBeInstanceOf(NodeApiError);
-		expect((err as NodeApiError).message).toBe('Failed to fetch URL');
+		expect((err as NodeApiError).message).toBe('URL_UNREACHABLE: The URL answered 403. A signed URL may have expired: ask for a fresh one.');
 		expect((err as NodeApiError).httpCode).toBe('400');
 	});
 });
