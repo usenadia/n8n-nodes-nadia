@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Send every email Nadia captures on Instagram to Mailchimp\n\n> **Community node.** This template uses `n8n-nodes-nadia`, verified by n8n: it installs on n8n Cloud and on self-hosted n8n 3 with the default settings. Tested with version 0.7.0 on self-hosted n8n 3.5.6. In the nodes panel, search for \"Nadia\" and click Install. [Installation guide](https://usenadia.com/docs/integrations/n8n).\n\nA Nadia automation answers a comment keyword with a DM, asks for an email address and sends the link. This workflow puts that address in your Mailchimp audience the second it is given, tagged with the keyword, so each lead magnet starts its own welcome sequence.\n\n### How it works\n\n1. **On email captured** receives a signed delivery each time an automation records an address.\n2. **Lead fields** keeps the email, keyword, username and automation name; **Valid email?** drops a malformed address.\n3. **Add subscriber** creates the contact, tagged with the keyword.\n4. Someone already in the audience comes out of the error branch: **Tag existing subscriber** adds the keyword to them instead.\n\n### Setup\n\n1. Add your **Nadia** credential: API key from Settings -> API & MCP in Nadia, host `https://app.usenadia.com/api`.\n2. Add your **Mailchimp** credential to both Mailchimp nodes and pick your audience in **Add subscriber**. The second node reuses it.\n3. Activate the workflow: the trigger registers its webhook. n8n must be reachable over HTTPS.\n\n### Limits\n\nIf Mailchimp refuses an address for another reason (permanently deleted contact, wrong API key), the tag step fails too and the execution shows as failed: nothing is lost silently.\n\nFor double opt-in, set Status to `pending` in **Add subscriber**.",
+        "content": "## Send every email Nadia captures on Instagram to Mailchimp\n\n> **Community node.** This template uses `n8n-nodes-nadia`, verified by n8n: it installs on n8n Cloud and on self-hosted n8n 3 with the default settings. Tested with version 0.7.0 on self-hosted n8n 3.0.0 and 3.5.6. In the nodes panel, search for \"Nadia\" and click Install. [Installation guide](https://usenadia.com/docs/integrations/n8n).\n\nA Nadia automation answers a comment keyword with a DM, asks for an email address and sends the link. This workflow puts that address in your Mailchimp audience the second it is given, tagged with the keyword, so each lead magnet starts its own welcome sequence.\n\n### How it works\n\n1. **On email captured** receives a signed delivery each time an automation records an address.\n2. **Lead fields** keeps the email, keyword, username and automation name; **Valid email?** drops a malformed address.\n3. **Add subscriber** creates the contact, tagged with the keyword.\n4. Someone already in the audience comes out of the error branch: **Tag existing subscriber** adds the keyword to them instead.\n\n### Setup\n\n1. Add your **Nadia** credential: API key from Settings -> API & MCP in Nadia, host `https://app.usenadia.com/api`.\n2. Add your **Mailchimp** credential to both Mailchimp nodes and pick your audience in **Add subscriber**. The second node reuses it.\n3. Activate the workflow: the trigger registers its webhook. n8n must be reachable over HTTPS.\n\n### Limits\n\nIf Mailchimp refuses an address for another reason (permanently deleted contact, wrong API key), the tag step fails too and the execution shows as failed: nothing is lost silently.\n\nFor double opt-in, set Status to `pending` in **Add subscriber**.",
         "width": 600,
         "height": 760
       },
@@ -123,7 +123,7 @@
       "id": "add-subscriber",
       "name": "Add subscriber",
       "type": "n8n-nodes-base.mailchimp",
-      "typeVersion": 1.1,
+      "typeVersion": 1,
       "position": [
         720,
         -40
@@ -143,7 +143,7 @@
       "id": "tag-existing-subscriber",
       "name": "Tag existing subscriber",
       "type": "n8n-nodes-base.mailchimp",
-      "typeVersion": 1.1,
+      "typeVersion": 1,
       "position": [
         960,
         120

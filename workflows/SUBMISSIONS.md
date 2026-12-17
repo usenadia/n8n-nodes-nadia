@@ -150,7 +150,7 @@ Add the `comment.received` event to log public comments in the same sheet, with 
 ```markdown
 ![Workflow](https://raw.githubusercontent.com/usenadia/n8n-nodes-nadia/main/workflows/images/email-captured-to-mailchimp.png)
 
-> **Community node.** This template uses `n8n-nodes-nadia`, verified by n8n: it installs on n8n Cloud and on self-hosted n8n 3 with the default settings. Tested with version 0.7.0 on self-hosted n8n 3.5.6. In the nodes panel, search for "Nadia" and click Install. [Installation guide](https://usenadia.com/docs/integrations/n8n).
+> **Community node.** This template uses `n8n-nodes-nadia`, verified by n8n: it installs on n8n Cloud and on self-hosted n8n 3 with the default settings. Tested with version 0.7.0 on self-hosted n8n 3.0.0 and 3.5.6. In the nodes panel, search for "Nadia" and click Install. [Installation guide](https://usenadia.com/docs/integrations/n8n).
 
 ## Who is this for
 

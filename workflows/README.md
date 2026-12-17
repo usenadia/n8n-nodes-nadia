@@ -42,28 +42,35 @@ a community node and the hygiene n8n asks of every template:
   into an HTTP header (use a credential), no picked spreadsheet, Slack channel
   or Nadia channel, no e-mail address.
 
-n8n refuses a template that is "not compatible with n8n 3.0" (the Mailchimp
-one was sent back on 2026-12-13 for a Set 3.4 and an If 2.2). The check holds
-the line since then:
+n8n reviews a template against **n8n 3.0 itself** and sends it back as "not
+compatible with n8n 3.0" without naming the node. The Mailchimp one came back
+three times (2026-12-13, twice on 2026-12-15) for a Mailchimp node on
+typeVersion 1.1: that version only exists since n8n 3.3.0, and the n8n 3.0.0
+editor draws such a node as unknown (no icon, no outputs) even though it runs.
+The check holds the line since then:
 
-- every built-in node is at least on the version n8n 3.5.6 creates (Set 3.5,
-  If and Filter 2.4 with `conditions.options.version` 4, Schedule Trigger 1.4,
-  RSS Read 1.2, Slack 2.7, Google Sheets 4.7, Mailchimp 1.1, Basic LLM Chain
-  1.9, OpenAI Chat Model 1.3): the table is `MIN_TYPE_VERSION` in the script,
-  read from the node classes of n8n 3.5.6, and a built-in node missing from it
-  fails until it is recorded;
+- every built-in node is exactly on the latest version **n8n 3.0.0** knows
+  (Set 3.5, If and Filter 2.4 with `conditions.options.version` 4, Schedule
+  Trigger 1.4, RSS Read 1.2, Slack 2.7, Google Sheets 4.7, Mailchimp 1, Basic
+  LLM Chain 1.9, OpenAI Chat Model 1.3): the table is `TYPE_VERSION` in the
+  script, read in the n8n repo at the tag `n8n@3.0.0`
+  (`packages/nodes-base/nodes/<Node>/<Node>.node.ts`, `defaultVersion` or the
+  highest of `version`), and a built-in node missing from it fails until it is
+  recorded. Never take the version a newer n8n writes when you add the node:
+  compare with 3.0.0;
 - nothing n8n 3.0 removed or changed (its migration report's rules): no
   removed node (Function, Item Lists, Cron…), no AI Agent below 2, no
   `$getPairedItem`, no Execute Sub-workflow from a file or a URL, no "Always
   Output Data" on a node with several outputs.
 
 All four templates were imported into n8n 3.5.6 and run there on 2026-12-13.
-The Mailchimp one was run again on 2026-12-15 on a fresh n8n 3.5.6 with the
-default settings: node 0.7.0 installed from npm, five cases (new address, known
-address, malformed address, wrong signature, second contact) against a fake
-Nadia API and a fake Mailchimp.
-Refresh against a newer n8n the same way: read each node's latest version in
-the container, bump the template and the table together.
+The Mailchimp one was run again on 2026-12-17 on a fresh n8n **3.0.0** and a
+fresh n8n 3.5.6, default settings: node 0.7.0 installed from the nodes panel
+route, five cases (new address, known address, malformed address, wrong
+signature, second contact) against a fake Nadia API and a fake Mailchimp, and
+the editor of each opened to see every node drawn.
+Before sending a template: run it and open its editor on
+`docker.n8n.io/n8nio/n8n:3.0.0`, not only on the latest image.
 
 Values the user has to fill go in a **Set** node named `Your settings` when
 there is more than a picker to set (feed URL, template id).
