@@ -194,7 +194,7 @@ and is signed as [Standard Webhooks](https://www.standardwebhooks.com) says:
 after `whsec_` decoded from base64. The node checks it by default; turn
 **Additional Options → Verify Signature** off only if you put something in front of n8n that
 rewrites the body. The `data` of each event:
-[usenadia.com/docs/public-api/webhooks/overview](https://usenadia.com/docs/public-api/webhooks/overview#what-each-event-carries).
+[usenadia.com/docs/public-api/webhooks](https://usenadia.com/docs/public-api/webhooks#what-each-event-carries).
 
 A delivery that fails the check starts no execution: the node answers **401**
 (signature does not match) or **400** (signature headers missing). Nadia does
