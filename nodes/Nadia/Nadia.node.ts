@@ -34,7 +34,7 @@ const POST_OPS = ['createPost'];
 // What the Workspace field sends when the channel list is not narrowed.
 const ALL_WORKSPACES = 'all';
 
-// The operations whose route can wait for a yes (Settings › API & MCP).
+// The operations whose route can wait for a yes (Settings › AI agents › Agent permissions).
 const CONFIRMABLE_OPS = ['deletePost'];
 
 // The content board (docs/roadmap/20-content-os.md): one card per video.
@@ -472,7 +472,7 @@ export class Nadia implements INodeType {
 				required: true,
 				default: 'preview',
 				description:
-					'In Nadia, Settings › API & MCP, an action can wait for a yes (by default, every deletion does). See https://usenadia.com/docs/public-api/confirmations.',
+					'In Nadia, Settings › AI agents › Agent permissions, an action can wait for a yes (by default, every deletion does). See https://usenadia.com/docs/public-api/confirmations.',
 				displayOptions: {
 					show: { operation: CONFIRMABLE_OPS },
 				},

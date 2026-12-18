@@ -15,7 +15,7 @@ They are also what we submit to the [n8n template library](https://n8n.io/workfl
 
 Workflows → **Import from File** → pick the `.json` → then:
 
-1. add the **Nadia** credential (API key from Settings → API & MCP, host
+1. add the **Nadia** credential (API key from Settings → API, host
    `https://app.usenadia.com/api`),
 2. open the Nadia node and pick your channel from the dropdown — the
    provider settings load from the API right after,

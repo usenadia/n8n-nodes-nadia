@@ -170,7 +170,7 @@ In Nadia, an automation answers a comment keyword with a DM, asks the person for
 
 ## Setup
 
-1. Create a Nadia credential: API key from Settings -> API & MCP, host `https://app.usenadia.com/api`.
+1. Create a Nadia credential: API key from Settings -> API, host `https://app.usenadia.com/api`.
 2. Add your Mailchimp credential to both Mailchimp nodes and pick your audience in **Add subscriber**. The second node reuses it.
 3. Activate the workflow. n8n must be reachable from the internet over HTTPS.
 

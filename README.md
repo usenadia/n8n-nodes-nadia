@@ -31,12 +31,12 @@ or later.
 The node authenticates with a Nadia API key, sent in the `Authorization`
 header of every call to the public API (`/public/v1`).
 
-1. In Nadia, open **Settings → API & MCP** and copy your API key.
+1. In Nadia, open **Settings → API** and copy your API key.
 2. In n8n, create a **Nadia API** credential and fill in:
 
 | Field | Notes |
 |---|---|
-| **API Key** | The key from Settings → API & MCP. An OAuth token (`pos_…`) works too. |
+| **API Key** | The key from Settings → API. An OAuth token (`pos_…`) works too. |
 | **Host** | `https://app.usenadia.com/api` for the hosted app. |
 
 Saving the credential calls `GET /public/v1/is-connected`, so a wrong key or
