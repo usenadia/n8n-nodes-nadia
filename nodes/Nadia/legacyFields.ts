@@ -76,7 +76,8 @@ export function legacyFields(stageOptions: Array<{ name: string; value: string }
 			type: 'options',
 			options: [{ name: 'All', value: '' }, ...stageOptions],
 			default: '',
-			description: 'Only return the cards of this column',
+			description:
+				'Only return the cards of this column. Deprecated: Nadia removes the columns on January 23, 2027.',
 			displayOptions: {
 				show: { '@version': [1], operation: ['getContents'] },
 			},

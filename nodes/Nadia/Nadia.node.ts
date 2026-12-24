@@ -114,7 +114,8 @@ const OPERATION_OPTIONS = [
 	{
 		name: 'Move Card',
 		value: 'moveContent',
-		description: 'Move a card to another column of the content board',
+		description:
+			'Move a card to a column of the old board. Deprecated: Nadia removes the columns on January 23, 2027.',
 		action: 'Move a card',
 	},
 	{
@@ -561,7 +562,8 @@ export class Nadia implements INodeType {
 				options: STAGE_OPTIONS,
 				required: true,
 				default: 'IDEA',
-				description: 'Column of the board the card goes to',
+				description:
+					'Column of the old board the card goes to. Deprecated: Nadia removes the columns on January 23, 2027.',
 				displayOptions: {
 					show: { operation: ['createContent', 'moveContent'] },
 				},
@@ -582,7 +584,8 @@ export class Nadia implements INodeType {
 						type: 'options',
 						options: STAGE_OPTIONS,
 						default: 'IDEA',
-						description: 'Only return the cards of this column',
+						description:
+							'Only return the cards of this column. Deprecated: Nadia removes the columns on January 23, 2027.',
 					},
 				],
 			},

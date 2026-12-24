@@ -99,7 +99,7 @@ folder of the repository (Workflows → **Import from File**):
 | Get Analytics | `GET /analytics/:id` |
 | Create Card | `POST /contents` |
 | Get Cards | `GET /contents` (filtered by stage in the node) |
-| Move Card | `PUT /contents/:id/move` |
+| Move Card (deprecated: Nadia removes the columns on January 23, 2027) | `PUT /contents/:id/move` |
 | Update Card | `PUT /contents/:id` |
 
 ### Delete Post deletes on the first call
