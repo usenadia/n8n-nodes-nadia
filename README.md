@@ -108,6 +108,11 @@ Since 2026-12-04 the API never asks for a confirmation: Delete Post deletes
 at once, whatever its **Confirmation** option says (the option stays in the
 node, for a server that would still answer `428`).
 
+A published post is online: turn on **Delete on the Network Too** to delete it
+on its network and in Nadia, for good (since 0.8.0). Off, Nadia refuses it and
+says where it is online; nothing is deleted. A post not published yet is
+deleted either way.
+
 ### Upload File sends large videos in parts
 
 Since 0.3.0, an MP4, JPEG, PNG, WebP or GIF goes in parts of 20 MB straight

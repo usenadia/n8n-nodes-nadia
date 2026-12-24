@@ -418,6 +418,13 @@ describe('Delete Post: an action that waits for a yes (428)', () => {
 		expect(requests[0].qs).toEqual({ confirmationToken: 'tok-3' });
 	});
 
+	it('« Delete on the Network Too » asks for the deletion on the network, off by default', async () => {
+		const on = await run({ postId: 'p1', deleteOnPlatform: true }, [200, { id: 'p1' }]);
+		expect(on.requests[0].qs).toEqual({ deleteOnPlatform: 'true' });
+		const off = await run({ postId: 'p1' }, [200, { id: 'p1' }]);
+		expect(off.requests[0].qs ?? {}).toEqual({});
+	});
+
 	it('another refusal still fails the node', async () => {
 		await expect(run({ postId: 'p1' }, [404, { msg: 'Post not found' }])).rejects.toThrow(/Post not found/);
 	});

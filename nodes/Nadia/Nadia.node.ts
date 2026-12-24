@@ -447,6 +447,18 @@ export class Nadia implements INodeType {
 				},
 			},
 			{
+				displayName: 'Delete on the Network Too',
+				name: 'deleteOnPlatform',
+				type: 'boolean',
+				default: false,
+				required: true,
+				description:
+					'Whether to delete a published post, on its network and in Nadia, for good. Off, a published post is refused and nothing is deleted. A post not published yet is deleted either way.',
+				displayOptions: {
+					show: { operation: ['deletePost'] },
+				},
+			},
+			{
 				displayName: 'Confirmation',
 				name: 'confirmation',
 				type: 'options',
@@ -776,6 +788,9 @@ export class Nadia implements INodeType {
 					const postId = this.getNodeParameter('postId', i) as string;
 					responseData = await nadiaConfirmableRequest.call(this, 'DELETE', `/posts/${postId}`, {
 						...confirmation.call(this, i),
+						...(this.getNodeParameter('deleteOnPlatform', i, false)
+							? { query: { deleteOnPlatform: 'true' } }
+							: {}),
 						itemIndex: i,
 					});
 				} else if (operation === 'findFreeSlot') {
