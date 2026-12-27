@@ -63,7 +63,8 @@ const OPERATION_OPTIONS = [
 	{
 		name: 'Create Post',
 		value: 'createPost',
-		description: 'Schedule, draft or immediately publish a post on one channel',
+		description:
+			'Schedule, draft or immediately publish a post on one channel. On YouTube, it only creates a draft that you approve in Nadia.',
 		action: 'Create a post',
 	},
 	{
@@ -275,7 +276,8 @@ export class Nadia implements INodeType {
 				],
 				required: true,
 				default: 'schedule',
-				description: 'Whether to schedule the post, publish it now, or keep it as a draft',
+				description:
+					'Whether to schedule the post, publish it now, or keep it as a draft. On YouTube, Schedule and Now also make a draft: nothing goes out before you approve it in Nadia, and the output gives the link to the approval list.',
 				displayOptions: {
 					show: { operation: POST_OPS },
 				},

@@ -74,7 +74,7 @@ map where.
 
 **Let an AI Agent post for you.** The **Nadia** node is usable as a tool: attach
 it to an **AI Agent** node and the agent can list channels, find a free slot and
-schedule posts.
+schedule posts. On YouTube it only prepares a draft, which you approve in Nadia.
 
 ## Example workflows
 
@@ -93,7 +93,7 @@ folder of the repository (Workflows → **Import from File**):
 
 | Operation | Endpoint |
 |---|---|
-| Create Post | `POST /posts` |
+| Create Post | `POST /posts` (on YouTube, a draft to approve in Nadia; see below) |
 | Get Posts | `GET /posts` |
 | Delete Post | `DELETE /posts/:id` |
 | Find Free Slot | `GET /find-slot/:id` |
@@ -111,6 +111,23 @@ folder of the repository (Workflows → **Import from File**):
 | Get Cards | `GET /contents` (filtered by stage in the node) |
 | Move Card (deprecated: Nadia removes the columns on January 23, 2027) | `PUT /contents/:id/move` |
 | Update Card | `PUT /contents/:id` |
+
+### A YouTube post is a draft you approve in Nadia
+
+On a YouTube channel, **Create Post** never publishes by itself. Whether
+**Type** is **Schedule** or **Now**, Nadia keeps the video as a draft that waits
+for you, in the calendar, under **To approve**. You read it there (title,
+description, visibility, video) and approve it; only then does it go out, at its
+date. A video nobody approved does not go out, even when its date comes.
+
+The output of the node says so, with the link to that list: `approval` is
+`PENDING`, and `warnings` holds the message and the link. Send it to yourself
+with the next node (Slack, Telegram, an email…).
+
+The approval is given in the Nadia app only: the node has no operation for it,
+and Nadia refuses it to an API key. No setting turns it off. The rule comes from
+Nadia, so it applies to every version of the node. The other networks go out as
+before.
 
 ### Comments and private messages
 

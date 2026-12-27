@@ -131,8 +131,8 @@ describe('getWorkspaces', () => {
 });
 
 describe('Create Post', () => {
-	const run = async (params: Record<string, unknown>) => {
-		const httpRequestWithAuthentication = jest.fn().mockResolvedValue([{ postId: 'p1' }]);
+	const execute = async (params: Record<string, unknown>, answer: unknown = [{ postId: 'p1' }]) => {
+		const httpRequestWithAuthentication = jest.fn().mockResolvedValue(answer);
 		const context = {
 			getInputData: () => [{ json: {} }],
 			getNodeParameter: (name: string, _i: number, fallback?: unknown) =>
@@ -147,9 +147,10 @@ describe('Create Post', () => {
 			continueOnFail: () => false,
 			getNode: () => ({ name: 'Nadia' }),
 		};
-		await node.execute.call(context as never);
-		return httpRequestWithAuthentication.mock.calls[0][1].body;
+		const [items] = await node.execute.call(context as never);
+		return { items, body: httpRequestWithAuthentication.mock.calls[0][1].body };
 	};
+	const run = async (params: Record<string, unknown>) => (await execute(params)).body;
 
 	// Plan 112: a draft has no date in Nadia until it is placed; the node
 	// used to send the moment of the call, a draft lost in the past.
@@ -162,6 +163,37 @@ describe('Create Post', () => {
 	it('sends the moment of the call for « Now »', async () => {
 		const body = await run({ channelId: 'c1', type: 'now', content: 'Live' });
 		expect(typeof body.date).toBe('string');
+	});
+
+	// Plan 209: on YouTube the API keeps a draft and says where to approve it.
+	// The node hands that answer over as it is, whatever fields it has.
+	it('returns the answer of a post that waits for an approval as it is', async () => {
+		const answer = [
+			{
+				postId: 'p1',
+				integration: 'yt',
+				approval: 'PENDING',
+				warnings: ['It waits: https://app.usenadia.com/launches?approvals=1'],
+			},
+		];
+		const { items } = await execute({ channelId: 'yt', type: 'now', content: 'Video' }, answer);
+		expect(items).toEqual([{ json: answer[0] }]);
+	});
+
+	it('says that a YouTube post is a draft to approve in Nadia', () => {
+		const find = (name: string) => node.description.properties.find((p) => p.name === name);
+		const operation = (
+			find('operation')?.options as Array<{ value: string; description: string }>
+		).find((o) => o.value === 'createPost');
+		expect(operation?.description).toMatch(/YouTube.*draft.*approve in Nadia/);
+		expect(find('type')?.description).toMatch(/YouTube.*approve it in Nadia/);
+	});
+
+	// The user approves in the app: a workflow has nobody at the keyboard.
+	it('offers no operation that approves', () => {
+		const operations = node.description.properties.find((p) => p.name === 'operation')
+			?.options as Array<{ name: string; value: string }>;
+		expect(operations.filter((o) => /approv/i.test(o.name + o.value))).toEqual([]);
 	});
 });
 
