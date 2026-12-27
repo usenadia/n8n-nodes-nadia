@@ -1,15 +1,15 @@
 # n8n-nodes-nadia
 
 n8n community node for [Nadia](https://usenadia.com) — schedule social posts,
-upload media, read analytics, and start a workflow when a post is published or
-a comment or DM comes in.
+answer comments and DMs, upload media, read analytics, and start a workflow
+when a post is published or a comment or DM comes in.
 
 Two nodes ship in this package:
 
 | Node | What it does |
 |---|---|
-| **Nadia** | actions — create posts, upload media, list channels, read analytics. Also available to the AI Agent as a tool. |
-| **Nadia Trigger** | starts a workflow on a Nadia event: a post published, failed or scheduled, a post sent for approval, approved or refused, a channel to reconnect, a comment, a DM, an automation (19 events). It registers its own webhook, so there is nothing to set up in the app. |
+| **Nadia** | actions — create posts, answer comments and DMs, upload media, list channels, read analytics. Also available to the AI Agent as a tool. |
+| **Nadia Trigger** | starts a workflow on a Nadia event: a post published, failed, waiting or scheduled, a post sent for approval, approved or refused, a channel to reconnect, a comment, a DM, an automation (20 events). It registers its own webhook, so there is nothing to set up in the app. |
 
 ## Installation
 
@@ -66,6 +66,12 @@ events you want, and publish (activate) the workflow. Each delivery is one item:
 envelope described under [Trigger](#trigger), with the event payload in
 `$json.data`.
 
+**Answer comments and DMs.** Start from a **Nadia Trigger** on *Comment
+Received* or *DM Received*, write the answer (an AI model, a table of
+replies…), then send it with **Reply to Comment** or **Send Message**. See
+[Comments and private messages](#comments-and-private-messages) for what to
+map where.
+
 **Let an AI Agent post for you.** The **Nadia** node is usable as a tool: attach
 it to an **AI Agent** node and the agent can list channels, find a free slot and
 schedule posts.
@@ -97,10 +103,42 @@ folder of the repository (Workflows → **Import from File**):
 | Get Workspaces | `GET /workspaces` |
 | Get Channel Settings | `GET /integration-settings/:id` |
 | Get Analytics | `GET /analytics/:id` |
+| Get Comments | `GET /inbox/comments/:integrationId/:mediaId` |
+| Reply to Comment | `POST /inbox/comments/:commentId/reply` |
+| Get Conversation | `GET /inbox/:integrationId/:conversationId` |
+| Send Message | `POST /inbox/:integrationId/send` |
 | Create Card | `POST /contents` |
 | Get Cards | `GET /contents` (filtered by stage in the node) |
 | Move Card (deprecated: Nadia removes the columns on January 23, 2027) | `PUT /contents/:id/move` |
 | Update Card | `PUT /contents/:id` |
+
+### Comments and private messages
+
+Since 0.9.0. After a **Nadia Trigger**, set **Channel** to the expression
+`{{ $json.data.integrationId }}` and map:
+
+| Operation | Field | After *Comment Received* | After *DM Received* |
+|---|---|---|---|
+| Get Comments | **Media ID** | `{{ $json.data.mediaId }}` | |
+| Reply to Comment | **Comment ID** | `{{ $json.data.comment.id }}` | |
+| Get Conversation | **Conversation ID** | | `{{ $json.data.sender.id }}` |
+| Send Message | **Recipient ID** | | `{{ $json.data.sender.id }}` |
+
+- **Get Comments** returns one item per comment, the oldest first, your own
+  replies included, on Instagram, a Facebook Page, Threads and TikTok (Bluesky
+  and Mastodon have no such list: the Trigger brings their comments, and
+  **Reply to Comment** answers them). Without a Trigger, **Media ID** is the `releaseId` of a post
+  from **Get Posts**.
+- **Get Conversation** returns one item: the person (`personId`,
+  `participants`) and the messages under `messages.data`, the newest first, 50
+  unless **Additional Options → Messages** says otherwise. The ID of the person works as the
+  conversation ID; the event's own `conversationId` can be `null`.
+- **Reply to Comment** is public at once, and **Send Message** leaves at once:
+  put a human approval before them if a model writes the text.
+- **Send Message** works on Instagram, Bluesky and Mastodon, and on the
+  Messenger of a Facebook Page once Meta has granted it to the Page. Instagram and Messenger refuse a message more than 24
+  hours after the person's last one; the node then fails with the reason, and
+  nothing is sent.
 
 ### Delete Post deletes on the first call
 

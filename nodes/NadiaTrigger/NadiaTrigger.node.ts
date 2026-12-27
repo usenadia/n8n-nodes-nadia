@@ -32,7 +32,7 @@ export class NadiaTrigger implements INodeType {
 		// n8n's node search merges Nadia and Nadia Trigger into one entry and shows
 		// this description for both, so it names what the action node does too.
 		description:
-			'Schedule social posts with Nadia, and start workflows when a post is published or fails, a post is sent for approval, or a comment or a DM comes in',
+			'Schedule social posts and answer comments and DMs with Nadia, and start workflows when a post is published or fails, a post is sent for approval, or a comment or a DM comes in',
 		defaults: {
 			name: 'Nadia Trigger',
 		},
@@ -150,6 +150,12 @@ export class NadiaTrigger implements INodeType {
 						name: 'Post Scheduled',
 						value: 'post.scheduled',
 						description: 'A post was scheduled, or got a new time',
+					},
+					{
+						name: 'Post Waiting',
+						value: 'post.account_waiting',
+						description:
+							'A post waits: its network did not take it and Nadia tries again (a daily limit, a passing trouble), or its channel has to be reconnected',
 					},
 					{
 						name: 'Team Member Joined',

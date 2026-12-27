@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-nadia",
-  "version": "0.8.0",
-  "description": "n8n community node for Nadia — schedule social posts, upload media, read analytics and react to publications, comments and DMs",
+  "version": "0.9.0",
+  "description": "n8n community node for Nadia — schedule social posts, answer comments and DMs, upload media, read analytics and react to what happens on your channels",
   "keywords": [
     "n8n-community-node-package",
     "social media",

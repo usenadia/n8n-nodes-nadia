@@ -48,6 +48,7 @@ describe('NadiaTrigger description', () => {
 			'inbox.updated',
 			'post.account_failed',
 			'post.account_published',
+			'post.account_waiting',
 			'post.deleted',
 			'post.failed',
 			'post.partially_published',

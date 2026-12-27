@@ -37,6 +37,10 @@ describe('Nadia node description', () => {
 				'getContents',
 				'moveContent',
 				'updateContent',
+				'getComments',
+				'replyToComment',
+				'getConversation',
+				'sendMessage',
 			]),
 		);
 	});
@@ -341,6 +345,128 @@ describe('content board operations', () => {
 		]);
 
 		expect(out.map((item) => item.json.id)).toEqual(['b']);
+	});
+});
+
+describe('comments and private messages', () => {
+	const run = async (operation: string, params: Record<string, unknown>, response: unknown = {}) => {
+		const httpRequestWithAuthentication = jest.fn().mockResolvedValue(response);
+		const context = {
+			getInputData: () => [{ json: {} }],
+			getNodeParameter: (name: string, _i: number, fallback?: unknown) =>
+				name === 'operation' ? operation : name in params ? params[name] : fallback,
+			getCredentials: jest.fn().mockResolvedValue({ apiKey: 'k', host: 'https://h/api' }),
+			helpers: {
+				httpRequestWithAuthentication,
+				returnJsonArray: (data: unknown) =>
+					(Array.isArray(data) ? data : [data]).map((json) => ({ json })),
+				constructExecutionMetaData: (items: unknown[]) => items,
+			},
+			continueOnFail: () => false,
+			getNode: () => ({ name: 'Nadia', typeVersion: 2 }),
+		};
+		const error = await node.execute.call(context as never).then(
+			([out]) => ({ out }),
+			(e: Error) => ({ e }),
+		);
+		return { ...error, request: httpRequestWithAuthentication.mock.calls[0]?.[1] } as {
+			out: Array<{ json: Record<string, unknown> }>;
+			e?: Error;
+			request: { method: string; url: string; body?: unknown; qs?: unknown };
+		};
+	};
+
+	it('reads the comments of a post, one item each', async () => {
+		const { out, request } = await run('getComments', { channelId: 'ig1', mediaId: '1800' }, [
+			{ id: 'c1', text: 'LINK' },
+			{ id: 'c2', text: 'Price?' },
+		]);
+		expect(request).toMatchObject({
+			method: 'GET',
+			url: 'https://h/api/public/v1/inbox/comments/ig1/1800',
+		});
+		expect(out.map((item) => item.json.id)).toEqual(['c1', 'c2']);
+	});
+
+	it('replies under a comment, the channel in the body', async () => {
+		const { out, request } = await run(
+			'replyToComment',
+			{ channelId: 'ig1', commentId: '1789', replyText: 'Thanks!' },
+			{ id: 'r1' },
+		);
+		expect(request).toMatchObject({
+			method: 'POST',
+			url: 'https://h/api/public/v1/inbox/comments/1789/reply',
+			body: { integrationId: 'ig1', message: 'Thanks!' },
+		});
+		expect(out[0].json).toEqual({ id: 'r1' });
+	});
+
+	// A Bluesky comment is an at:// address, a LinkedIn one a URN.
+	it('escapes an ID that holds slashes', async () => {
+		const { request } = await run('replyToComment', {
+			channelId: 'b1',
+			commentId: 'at://did:plc:x/app.bsky.feed.post/3k',
+			replyText: 'Hi',
+		});
+		expect(request.url).toBe(
+			'https://h/api/public/v1/inbox/comments/at%3A%2F%2Fdid%3Aplc%3Ax%2Fapp.bsky.feed.post%2F3k/reply',
+		);
+	});
+
+	it('reads a conversation, with a page size and a cursor only when given', async () => {
+		const plain = await run('getConversation', { channelId: 'ig1', conversationId: 'u42' });
+		expect(plain.request).toMatchObject({
+			method: 'GET',
+			url: 'https://h/api/public/v1/inbox/ig1/u42',
+		});
+		expect(plain.request).not.toHaveProperty('qs');
+
+		const paged = await run('getConversation', {
+			channelId: 'ig1',
+			conversationId: 'u42',
+			conversationOptions: { messageCount: 10, before: 'cur' },
+		});
+		expect(paged.request.qs).toEqual({ limit: 10, before: 'cur' });
+	});
+
+	it('sends a message with only the options that were filled', async () => {
+		const plain = await run('sendMessage', {
+			channelId: 'ig1',
+			recipientId: 'u42',
+			messageText: 'Hi',
+			messageFields: { linkUrl: '', replyTo: '' },
+		});
+		expect(plain.request).toMatchObject({
+			method: 'POST',
+			url: 'https://h/api/public/v1/inbox/ig1/send',
+		});
+		expect(plain.request.body).toEqual({ recipientId: 'u42', text: 'Hi' });
+
+		const link = await run('sendMessage', {
+			channelId: 'ig1',
+			recipientId: 'u42',
+			messageText: 'The menu',
+			messageFields: { linkUrl: 'https://e.com', linkButtonText: 'See', replyTo: 'm1' },
+		});
+		expect(link.request.body).toEqual({
+			recipientId: 'u42',
+			text: 'The menu',
+			linkUrl: 'https://e.com',
+			linkButtonText: 'See',
+			replyTo: 'm1',
+		});
+	});
+
+	// The conversationId of a DM Received event can be null: an empty path
+	// segment would call another route.
+	it('refuses an empty ID and calls nothing', async () => {
+		const conversation = await run('getConversation', { channelId: 'ig1', conversationId: null });
+		expect(conversation.e?.message).toBe('Conversation ID is empty');
+		expect(conversation.request).toBeUndefined();
+		const comment = await run('replyToComment', { channelId: 'ig1', commentId: ' ', replyText: 'x' });
+		expect(comment.e?.message).toBe('Comment ID is empty');
+		expect(comment.request).toBeUndefined();
 	});
 });
 

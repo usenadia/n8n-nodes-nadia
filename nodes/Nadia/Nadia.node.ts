@@ -37,6 +37,9 @@ const ALL_WORKSPACES = 'all';
 // The operations whose route can wait for a yes (Settings › AI agents › Agent permissions).
 const CONFIRMABLE_OPS = ['deletePost'];
 
+// The operations on the comments and the private messages of one channel.
+const INBOX_OPS = ['getComments', 'getConversation', 'replyToComment', 'sendMessage'];
+
 // The content board (docs/roadmap/20-content-os.md): one card per video.
 const STAGE_OPTIONS = [
 	{ name: 'Idea', value: 'IDEA' },
@@ -100,6 +103,19 @@ const OPERATION_OPTIONS = [
 		action: 'Get many channels',
 	},
 	{
+		name: 'Get Comments',
+		value: 'getComments',
+		description:
+			'Get the comments under a post, replies included (Instagram, Facebook Page, Threads, TikTok)',
+		action: 'Get many comments',
+	},
+	{
+		name: 'Get Conversation',
+		value: 'getConversation',
+		description: 'Get the private messages exchanged with one person',
+		action: 'Get a conversation',
+	},
+	{
 		name: 'Get Posts',
 		value: 'getPosts',
 		description: 'Get the posts of a date range',
@@ -117,6 +133,19 @@ const OPERATION_OPTIONS = [
 		description:
 			'Move a card to a column of the old board. Deprecated: Nadia removes the columns on January 23, 2027.',
 		action: 'Move a card',
+	},
+	{
+		name: 'Reply to Comment',
+		value: 'replyToComment',
+		description: 'Post a public reply under a comment, as the channel',
+		action: 'Reply to a comment',
+	},
+	{
+		name: 'Send Message',
+		value: 'sendMessage',
+		description:
+			'Send a private message (DM) to someone who wrote to the channel (Instagram, Bluesky, Mastodon, Messenger once Meta has granted it to the Page)',
+		action: 'Send a message',
 	},
 	{
 		name: 'Update Card',
@@ -152,7 +181,7 @@ export class Nadia implements INodeType {
 		defaultVersion: 2,
 		subtitle: SUBTITLE,
 		description:
-			'Schedule social posts, upload media, read analytics and fill the content board with Nadia',
+			'Schedule social posts, answer comments and DMs, upload media, read analytics and fill the content board with Nadia',
 		usableAsTool: true,
 		defaults: {
 			name: 'Nadia',
@@ -214,6 +243,21 @@ export class Nadia implements INodeType {
 					show: {
 						operation: [...POST_OPS, 'findFreeSlot', 'getAnalytics', 'getChannelSettings'],
 					},
+				},
+			},
+			{
+				displayName: 'Channel Name or ID',
+				name: 'channelId',
+				type: 'options',
+				typeOptions: {
+					loadOptionsMethod: 'getChannels',
+				},
+				required: true,
+				default: '',
+				description:
+					'The channel the comment or the message is on: data.integrationId in an event of the Nadia Trigger. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+				displayOptions: {
+					show: { operation: INBOX_OPS },
 				},
 			},
 
@@ -502,6 +546,157 @@ export class Nadia implements INodeType {
 				displayOptions: {
 					show: { operation: CONFIRMABLE_OPS, confirmation: ['token'] },
 				},
+			},
+
+			// ──────────────────────────────────────────────────────────────
+			// Comments
+			// ──────────────────────────────────────────────────────────────
+			{
+				displayName: 'Media ID',
+				name: 'mediaId',
+				type: 'string',
+				default: '',
+				required: true,
+				placeholder: 'e.g. 18000000000000000',
+				description:
+					'ID of the post on its network: data.mediaId in a Comment Received event, or the releaseId of a post returned by Get Posts',
+				displayOptions: {
+					show: { operation: ['getComments'] },
+				},
+			},
+			{
+				displayName: 'Comment ID',
+				name: 'commentId',
+				type: 'string',
+				default: '',
+				required: true,
+				placeholder: 'e.g. 17991234567890123',
+				description:
+					'ID of the comment to answer: the one of the comment in a Comment Received event (data.comment), or of a comment returned by Get Comments',
+				displayOptions: {
+					show: { operation: ['replyToComment'] },
+				},
+			},
+			{
+				displayName: 'Reply',
+				name: 'replyText',
+				type: 'string',
+				typeOptions: { rows: 3 },
+				default: '',
+				required: true,
+				description:
+					'The public reply, in plain text. The limit of the network applies: 2,200 characters on Instagram, 500 on Threads, 300 on Bluesky, 150 on TikTok. On Mastodon, start it with the @username of the person.',
+				displayOptions: {
+					show: { operation: ['replyToComment'] },
+				},
+			},
+
+			// ──────────────────────────────────────────────────────────────
+			// Private messages
+			// ──────────────────────────────────────────────────────────────
+			{
+				displayName: 'Conversation ID',
+				name: 'conversationId',
+				type: 'string',
+				default: '',
+				required: true,
+				placeholder: 'e.g. 1234567890123456',
+				description:
+					'ID of the conversation, or of the person. After a DM Received event, use the ID of the sender (data.sender): its data.conversationId can be empty.',
+				displayOptions: {
+					show: { operation: ['getConversation'] },
+				},
+			},
+			{
+				displayName: 'Additional Options',
+				name: 'conversationOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				displayOptions: {
+					show: { operation: ['getConversation'] },
+				},
+				options: [
+					{
+						displayName: 'Before',
+						name: 'before',
+						type: 'string',
+						default: '',
+						description:
+							'Get older messages: the messages.paging.before of the previous answer, there when older messages remain',
+					},
+					{
+						displayName: 'Messages',
+						name: 'messageCount',
+						type: 'number',
+						typeOptions: { minValue: 1, maxValue: 200 },
+						default: 50,
+						description: 'How many messages to return, the newest first (200 at most)',
+					},
+				],
+			},
+			{
+				displayName: 'Recipient ID',
+				name: 'recipientId',
+				type: 'string',
+				default: '',
+				required: true,
+				placeholder: 'e.g. 1234567890123456',
+				description:
+					'ID of the person: the one of the sender in a DM Received event (data.sender), or the personId returned by Get Conversation',
+				displayOptions: {
+					show: { operation: ['sendMessage'] },
+				},
+			},
+			{
+				displayName: 'Text',
+				name: 'messageText',
+				type: 'string',
+				typeOptions: { rows: 3 },
+				default: '',
+				required: true,
+				description:
+					'The message, in plain text, 1,000 characters at most. Instagram and Messenger take it within 24 hours of the last message of the person. On Mastodon, it must name the person (@name@server).',
+				displayOptions: {
+					show: { operation: ['sendMessage'] },
+				},
+			},
+			{
+				displayName: 'Additional Fields',
+				name: 'messageFields',
+				type: 'collection',
+				placeholder: 'Add Field',
+				default: {},
+				displayOptions: {
+					show: { operation: ['sendMessage'] },
+				},
+				options: [
+					{
+						displayName: 'Link Button Text',
+						name: 'linkButtonText',
+						type: 'string',
+						default: '',
+						description:
+							'Label of the link button, 20 characters at most. Defaults to "Open" when left empty.',
+					},
+					{
+						displayName: 'Link URL',
+						name: 'linkUrl',
+						type: 'string',
+						default: '',
+						placeholder: 'e.g. https://example.com/menu',
+						description:
+							'Full address, sent as a button under the text, which is then cut at 640 characters. Instagram and Messenger only: on Bluesky and Mastodon, write the link in the text.',
+					},
+					{
+						displayName: 'Quoted Message ID',
+						name: 'replyTo',
+						type: 'string',
+						default: '',
+						description:
+							'ID of a message of the conversation to quote, such as the one of a DM Received event (data.message). Instagram only.',
+					},
+				],
 			},
 
 			// ──────────────────────────────────────────────────────────────
@@ -819,6 +1014,51 @@ export class Nadia implements INodeType {
 						`/integration-settings/${channelId}`,
 					);
 					responseData = settings?.output ?? settings;
+				} else if (operation === 'getComments') {
+					const channelId = requiredId.call(this, i, 'channelId', 'Channel');
+					const mediaId = requiredId.call(this, i, 'mediaId', 'Media ID');
+					responseData = await nadiaApiRequest.call(
+						this,
+						'GET',
+						`/inbox/comments/${encodeURIComponent(channelId)}/${encodeURIComponent(mediaId)}`,
+					);
+				} else if (operation === 'replyToComment') {
+					const commentId = requiredId.call(this, i, 'commentId', 'Comment ID');
+					responseData = await nadiaApiRequest.call(
+						this,
+						'POST',
+						`/inbox/comments/${encodeURIComponent(commentId)}/reply`,
+						{
+							integrationId: requiredId.call(this, i, 'channelId', 'Channel'),
+							message: this.getNodeParameter('replyText', i) as string,
+						},
+					);
+				} else if (operation === 'getConversation') {
+					const channelId = requiredId.call(this, i, 'channelId', 'Channel');
+					const conversationId = requiredId.call(this, i, 'conversationId', 'Conversation ID');
+					const { before, messageCount } = this.getNodeParameter(
+						'conversationOptions',
+						i,
+						{},
+					) as IDataObject;
+					responseData = await nadiaApiRequest.call(
+						this,
+						'GET',
+						`/inbox/${encodeURIComponent(channelId)}/${encodeURIComponent(conversationId)}`,
+						undefined,
+						{
+							...(messageCount ? { limit: messageCount } : {}),
+							...(before ? { before } : {}),
+						},
+					);
+				} else if (operation === 'sendMessage') {
+					const channelId = requiredId.call(this, i, 'channelId', 'Channel');
+					responseData = await nadiaApiRequest.call(
+						this,
+						'POST',
+						`/inbox/${encodeURIComponent(channelId)}/send`,
+						messageBody.call(this, i),
+					);
 				} else if (operation === 'getPosts') {
 					const fallback = defaultDateRange(30);
 					const filters = postFilters.call(this, i);
@@ -885,6 +1125,35 @@ function isVersion2(node: { typeVersion?: number }): boolean {
 
 function isOneWorkspace(workspaceId: string | undefined): boolean {
 	return !!workspaceId && workspaceId !== ALL_WORKSPACES;
+}
+
+/**
+ * An ID that goes in the path or names the person. An expression that finds
+ * nothing (the conversationId of a DM can be null) would otherwise call
+ * another route, or fail with a message about something else.
+ */
+function requiredId(this: IExecuteFunctions, i: number, name: string, label: string): string {
+	const id = String(this.getNodeParameter(name, i, '') ?? '').trim();
+	if (!id) {
+		throw new NodeOperationError(this.getNode(), `${label} is empty`, { itemIndex: i });
+	}
+	return id;
+}
+
+/** The private message of an item, with only the options that were filled. */
+function messageBody(this: IExecuteFunctions, i: number): IDataObject {
+	const fields = this.getNodeParameter('messageFields', i, {}) as IDataObject;
+	const body: IDataObject = {
+		recipientId: requiredId.call(this, i, 'recipientId', 'Recipient ID'),
+		text: this.getNodeParameter('messageText', i) as string,
+	};
+	for (const key of ['linkUrl', 'linkButtonText', 'replyTo'] as const) {
+		const value = String(fields[key] ?? '').trim();
+		if (value) {
+			body[key] = value;
+		}
+	}
+	return body;
 }
 
 interface PostFilters {
