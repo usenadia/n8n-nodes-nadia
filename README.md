@@ -115,10 +115,11 @@ folder of the repository (Workflows → **Import from File**):
 ### A YouTube post is a draft you approve in Nadia
 
 On a YouTube channel, **Create Post** never publishes by itself. Whether
-**Type** is **Schedule** or **Now**, Nadia keeps the video as a draft that waits
-for you, in the calendar, under **To approve**. You read it there (title,
-description, visibility, video) and approve it; only then does it go out, at its
-date. A video nobody approved does not go out, even when its date comes.
+**Type** is **Schedule** or **Now**, Nadia keeps the video as a draft marked
+**Waiting for approval**, in the calendar, under **To approve**. You read it there
+(title, description, visibility, video) and approve it; only then does it go out,
+at its date. If that date comes without your approval, nothing goes out: the post
+goes back to **Draft**, and you schedule it again in the app.
 
 The output of the node says so, with the link to that list: `approval` is
 `PENDING`, and `warnings` holds the message and the link. Send it to yourself
