@@ -125,6 +125,12 @@ The output of the node says so, with the link to that list: `approval` is
 `PENDING`, and `warnings` holds the message and the link. Send it to yourself
 with the next node (Slack, Telegram, an email…).
 
+That draft is all the node does on YouTube. **Get Analytics**, **Get Comments**
+and **Reply to Comment** refuse a YouTube channel, **Delete Post** refuses a video
+that is online, and *Comment Received* never fires for YouTube: its statistics
+and its comments are only available in the Nadia app. **Get Channels** and **Get
+Posts** still give the channel's name and the link of a published video.
+
 The approval is given in the Nadia app only: the node has no operation for it,
 and Nadia refuses it to an API key. No setting turns it off. The rule comes from
 Nadia, so it applies to every version of the node. The other networks go out as

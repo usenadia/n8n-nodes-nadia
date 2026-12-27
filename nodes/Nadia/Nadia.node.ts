@@ -70,7 +70,8 @@ const OPERATION_OPTIONS = [
 	{
 		name: 'Delete Post',
 		value: 'deletePost',
-		description: 'Delete a post by ID',
+		description:
+			'Delete a post by ID. A YouTube video that is online is deleted in the Nadia app only.',
 		action: 'Delete a post',
 	},
 	{
@@ -82,7 +83,7 @@ const OPERATION_OPTIONS = [
 	{
 		name: 'Get Analytics',
 		value: 'getAnalytics',
-		description: 'Get the live analytics of one channel',
+		description: 'Get the live analytics of one channel. Not YouTube: in the Nadia app only.',
 		action: 'Get analytics',
 	},
 	{
@@ -107,7 +108,7 @@ const OPERATION_OPTIONS = [
 		name: 'Get Comments',
 		value: 'getComments',
 		description:
-			'Get the comments under a post, replies included (Instagram, Facebook Page, Threads, TikTok)',
+			'Get the comments under a post, replies included (Instagram, Facebook Page, Threads, TikTok). Not YouTube: in the Nadia app only.',
 		action: 'Get many comments',
 	},
 	{
@@ -138,7 +139,8 @@ const OPERATION_OPTIONS = [
 	{
 		name: 'Reply to Comment',
 		value: 'replyToComment',
-		description: 'Post a public reply under a comment, as the channel',
+		description:
+			'Post a public reply under a comment, as the channel. Not on YouTube: in the Nadia app only.',
 		action: 'Reply to a comment',
 	},
 	{

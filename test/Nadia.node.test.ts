@@ -189,6 +189,16 @@ describe('Create Post', () => {
 		expect(find('type')?.description).toMatch(/YouTube.*approve it in Nadia/);
 	});
 
+	it('says that the rest of YouTube is in the Nadia app only', () => {
+		const operations = node.description.properties.find((p) => p.name === 'operation')
+			?.options as Array<{ value: string; description: string }>;
+		for (const value of ['getAnalytics', 'getComments', 'replyToComment', 'deletePost']) {
+			expect(operations.find((o) => o.value === value)?.description).toMatch(
+				/YouTube.*in the Nadia app only/,
+			);
+		}
+	});
+
 	// The user approves in the app: a workflow has nobody at the keyboard.
 	it('offers no operation that approves', () => {
 		const operations = node.description.properties.find((p) => p.name === 'operation')

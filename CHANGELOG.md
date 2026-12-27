@@ -7,6 +7,10 @@
   field say so, and the output gives the link to the approval list. The node has
   no operation to approve. The rule is Nadia's own: it applies to earlier
   versions of the node too. Other networks do not change.
+- That draft is all the node does on YouTube: its statistics and its comments
+  are only available in the Nadia app, and a video that is online is deleted
+  there. **Get Analytics**, **Get Comments**, **Reply to Comment** and **Delete
+  Post** say so, and the Trigger gets no YouTube comment.
 
 ## 0.9.0
 
