@@ -186,3 +186,74 @@ If Mailchimp refuses an address for another reason (a contact permanently delete
 
 For double opt-in, set Status to `pending` in **Add subscriber**: Mailchimp sends its confirmation email first. To use another email tool, replace the two Mailchimp nodes by its node: the fields in **Lead fields** stay the same.
 ```
+
+---
+
+## 5. Headlines to AI videos
+
+**File** `headlines-to-ai-video.json`
+
+Not sent. Before sending: Vincent has seen the canvas, it has run once for real,
+and n8n has answered about the template before it.
+
+**Title** Turn headlines into multi-scene AI videos with Veo 3.1 and schedule them with Nadia
+
+**Description**
+
+```markdown
+![Workflow](https://usenadia.com/n8n/headlines-to-ai-video.png)
+
+> **Community node.** This template uses `n8n-nodes-nadia`, verified by n8n: it installs on n8n Cloud and on self-hosted n8n 3 with the default settings. In the nodes panel, search for "Nadia" and click Install. [Installation guide](https://usenadia.com/docs/integrations/n8n).
+
+## Who is this for
+
+Creators, media and small brands who want regular short videos about their field, and do not want to spend their mornings writing, rendering, captioning and uploading them.
+
+## What it does
+
+Three mornings a week, the workflow finds a subject you have never covered, writes a script, films it scene by scene with Veo 3.1, joins the scenes, burns in the subtitles, and hands the video to Nadia. A single Nadia node then schedules it on every network you connected, each with its own caption, in the next free slot of that channel.
+
+Nothing is filmed on a weak script: a second AI scores it, sends it back with notes, and gives up after three tries. A render costs money, a rewrite almost nothing.
+
+## How it works
+
+1. **Find a subject.** The Ideas tab of your Google Sheet goes first, then an RSS feed. Everything already in the Log tab is skipped.
+2. **Write, score, rewrite.** An AI Agent writes the scenes and checks its facts on Wikipedia. A second model scores the script; under 8 out of 10, it goes back with notes.
+3. **Write the captions.** One per network you connected, within its length limit.
+4. **Film.** Every scene starts at the same time on fal.ai. The loop asks every 20 seconds and stops after 15 minutes.
+5. **Cut.** The scenes are joined in order and subtitled word by word.
+6. **Schedule.** Nadia fetches the video by its URL, then one node creates a post per channel: Instagram, TikTok, Facebook, LinkedIn, X, Threads, Bluesky, Mastodon, and a draft on YouTube.
+7. **Report.** One line per post in the Log tab, and one Telegram message. If any step fails, you get a message that says which one and why.
+
+## YouTube
+
+A YouTube post made through the Nadia node is a draft: nothing goes to YouTube until you approve it in the Nadia app. The Telegram message contains the link to the approval list. The other networks go out at their slot.
+
+## Setup
+
+1. **Google Sheets**: create a file with two tabs, `Log` (empty) and `Ideas` (columns `idea` and `notes`). Paste its address in **Your settings**.
+2. **fal.ai**: create a Header Auth credential, name `Authorization`, value `Key <your key>`, and pick it in the five HTTP nodes.
+3. **OpenAI**: add your credential to **Writer model** and **Fast model**, or swap them for other chat models.
+4. **Telegram**: add your bot, and your chat ID in **Your settings**.
+5. **Nadia**: API key from Settings -> API, host `https://app.usenadia.com/api`.
+6. In **Your settings**, set the feed, niche, audience, tone and language. `tiktokPrivacy` starts on `SELF_ONLY` (only you see the video): choose who sees your TikTok videos, for example `PUBLIC_TO_EVERYONE`.
+7. For the first run, set the type of **Schedule in the next free slot** to *Draft* and look at the result in Nadia.
+
+## Requirements
+
+Accounts on Nadia (with at least one connected channel), fal.ai, OpenAI, Google and Telegram.
+
+## Cost per video
+
+About $1.25 on fal.ai with `fal-ai/veo3.1/lite` (3 scenes of 8 seconds in 720p with sound), about $3.60 with `fal-ai/veo3.1/fast`, plus a few cents of OpenAI. Prices read on fal.ai in December 2026.
+
+## Good to know
+
+- One post takes one slot: a video sent to six channels fills six slots of your calendar. Add posting times in Nadia if you have many channels, or run the workflow less often.
+- The videos are labelled as made with AI: TikTok and X have a setting for it, the caption says it elsewhere (`aiNotice` in **Your settings**).
+- The default feed is NASA's image of the day. Use any feed whose terms allow it, starting with your own blog.
+
+## Customize
+
+Change the number of scenes (2 or more), the video model, the minimum score, the networks or the Nadia workspace in **Your settings**. Swap Telegram for Slack or email in the two message nodes.
+```

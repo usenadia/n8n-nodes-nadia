@@ -1,0 +1,2256 @@
+{
+  "name": "Turn headlines into multi-scene AI videos with Veo 3.1 and schedule them with Nadia",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Turn headlines into multi-scene AI videos, scheduled on your networks\n\n> **Community node.** This template uses `n8n-nodes-nadia`, verified by n8n: on n8n Cloud or self-hosted n8n 3, search for \"Nadia\" in the nodes panel and click Install. [Guide](https://usenadia.com/docs/integrations/n8n).\n\nA headline or your own idea becomes a vertical video in three scenes, with a voice and subtitles. One Nadia node then plans it on every network you connected.\n\n### How it works\n\n1. It picks a subject you never filmed, from the **Ideas** tab or an RSS feed.\n2. One AI writes the script, another marks it: under 8 out of 10, it is written again.\n3. Veo 3.1 films each scene on fal.ai, then the scenes are joined and subtitled.\n4. Nadia schedules it in the next free slot of each channel. **On YouTube it stays a draft until you approve it in Nadia**: the Telegram message has the link.\n5. Whatever stops the run, you are told where and why.\n\n### Setup\n\n1. Google Sheets: a file with two tabs, **Log** (empty) and **Ideas** (columns `idea`, `notes`). Paste its address in **Your settings**.\n2. fal.ai: a Header Auth credential, name `Authorization`, value `Key <your key>`.\n3. Add the OpenAI, Telegram and Nadia credentials. Nadia: key from Settings -> API, host `https://app.usenadia.com/api`.\n4. Fill **Your settings**: chat ID, feed, tone, networks. `tiktokPrivacy` starts on `SELF_ONLY` (only you); `PUBLIC_TO_EVERYONE` shows it to all.\n5. First run: set **Schedule in the next free slot** to *Draft*.\n\n### Cost\n\nAbout $1.25 a video on fal.ai (3 scenes of 8 seconds), plus a few cents of OpenAI.",
+        "width": 576,
+        "height": 672
+      },
+      "id": "sticky-note",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -648,
+        -384
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Find a subject nobody filmed yet\nYour ideas go first, then the RSS feed. Everything in the Log tab is skipped. No channel connected, no new subject: it stops here, before anything is paid.",
+        "width": 2448,
+        "height": 864,
+        "color": 7
+      },
+      "id": "sticky-note1",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -384
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Write it, mark it, write it again\nThe script is only filmed once a second AI gives it 8 out of 10. Three refusals and the run stops: a render costs more than a rewrite.",
+        "width": 1776,
+        "height": 864,
+        "color": 7
+      },
+      "id": "sticky-note2",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2432,
+        -384
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Film every scene\nAll the scenes start together on fal.ai. The loop asks every 20 seconds, for 15 minutes at most. For a richer picture, set `videoModel` to `fal-ai/veo3.1/fast` (about $3.60 a video).",
+        "width": 2184,
+        "height": 560,
+        "color": 7
+      },
+      "id": "sticky-note3",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Cut and subtitle\nThe clips are joined in order, then the words appear as they are spoken. If the subtitles fail, the video goes on without them.",
+        "width": 1072,
+        "height": 560,
+        "color": 7
+      },
+      "id": "sticky-note4",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. One node for every network\nEach channel gets its own caption and the next free slot of its calendar: one post, one slot. On YouTube it waits for your approval in Nadia.",
+        "width": 1280,
+        "height": 560,
+        "color": 7
+      },
+      "id": "sticky-note5",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3344,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## If anything stops\nOne place for every failure: a line in the Log tab and a message that says which step, and why. The subject comes back at the next run.",
+        "width": 656,
+        "height": 384,
+        "color": 7
+      },
+      "id": "sticky-note6",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3968,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1,
+                3,
+                5
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "three-mornings-a-week",
+      "name": "Three mornings a week",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "sheetUrl",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "telegramChatId",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "feedUrl",
+              "value": "https://www.nasa.gov/feeds/iotd-feed/",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "niche",
+              "value": "space and science",
+              "type": "string"
+            },
+            {
+              "id": "5",
+              "name": "audience",
+              "value": "curious people who are not experts",
+              "type": "string"
+            },
+            {
+              "id": "6",
+              "name": "tone",
+              "value": "warm, precise, a little awestruck, never sensational",
+              "type": "string"
+            },
+            {
+              "id": "7",
+              "name": "language",
+              "value": "English",
+              "type": "string"
+            },
+            {
+              "id": "8",
+              "name": "languageCode",
+              "value": "en",
+              "type": "string"
+            },
+            {
+              "id": "9",
+              "name": "scenes",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "10",
+              "name": "videoModel",
+              "value": "fal-ai/veo3.1/lite",
+              "type": "string"
+            },
+            {
+              "id": "11",
+              "name": "minScore",
+              "value": 8,
+              "type": "number"
+            },
+            {
+              "id": "12",
+              "name": "networks",
+              "value": "instagram, tiktok, youtube, facebook, linkedin, x, threads, bluesky, mastodon",
+              "type": "string"
+            },
+            {
+              "id": "13",
+              "name": "workspace",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "14",
+              "name": "tiktokPrivacy",
+              "value": "SELF_ONLY",
+              "type": "string"
+            },
+            {
+              "id": "15",
+              "name": "youtubeVisibility",
+              "value": "public",
+              "type": "string"
+            },
+            {
+              "id": "16",
+              "name": "aiNotice",
+              "value": "Video made with AI.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "your-settings",
+      "name": "Your settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        208,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getChannels"
+      },
+      "id": "list-your-nadia-channels",
+      "name": "List your Nadia channels",
+      "type": "n8n-nodes-nadia.nadia",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Each network this template can feed, by the identifier Nadia gives it.\nconst NETWORKS = {\n  instagram: 'instagram', 'instagram-standalone': 'instagram',\n  tiktok: 'tiktok', 'tiktok-business': 'tiktok',\n  linkedin: 'linkedin', 'linkedin-page': 'linkedin',\n  youtube: 'youtube', facebook: 'facebook', x: 'x',\n  threads: 'threads', bluesky: 'bluesky', mastodon: 'mastodon',\n};\nconst settings = $('Your settings').first().json;\nconst wanted = settings.networks.toLowerCase().split(',').map((name) => name.trim());\nconst workspace = settings.workspace.trim();\n\nconst channels = $input.all()\n  .map((item) => item.json)\n  .filter((channel) => channel.id && !channel.disabled)\n  .filter((channel) => wanted.includes(NETWORKS[channel.identifier]))\n  .filter((channel) => !workspace || channel.workspace?.name === workspace)\n  .map((channel) => ({ id: channel.id, name: channel.name, network: NETWORKS[channel.identifier] }));\n\nreturn [{\n  json: {\n    channels,\n    networks: [...new Set(channels.map((channel) => channel.network))],\n    error: $input.first()?.json.error ?? '',\n  },\n}];\n"
+      },
+      "id": "keep-the-channels-you-chose",
+      "name": "Keep the channels you chose",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "has-channel",
+              "leftValue": "={{ $json.channels.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "any-channel-to-post-to",
+      "name": "Any channel to post to?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        832,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Your settings').first().json.sheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Log"
+        },
+        "options": {}
+      },
+      "id": "read-past-videos",
+      "name": "Read past videos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1040,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Your settings').first().json.sheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Ideas"
+        },
+        "options": {}
+      },
+      "id": "read-your-ideas",
+      "name": "Read your ideas",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1248,
+        -192
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Your settings').first().json.feedUrl }}",
+        "options": {}
+      },
+      "id": "read-the-headlines",
+      "name": "Read the headlines",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        1248,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "key",
+              "value": "={{ $json.idea ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "title",
+              "value": "={{ $json.idea ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "summary",
+              "value": "={{ $json.notes ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "origin",
+              "value": "idea",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "shape-the-ideas",
+      "name": "Shape the ideas",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1456,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "key",
+              "value": "={{ $json.link ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "title",
+              "value": "={{ $json.title ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "summary",
+              "value": "={{ ($json.contentSnippet ?? '').slice(0, 600) }}",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "origin",
+              "value": "headline",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "shape-the-headlines",
+      "name": "Shape the headlines",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1456,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ideas-first-then-headlines",
+      "name": "Ideas first, then headlines",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1664,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "subjects",
+        "options": {}
+      },
+      "id": "put-the-subjects-in-one-list",
+      "name": "Put the subjects in one list",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "subjects",
+              "value": "={{ (() => {\n  const filmed = $('Read past videos').all().map((row) => row.json).filter((row) => row.status !== 'failed').map((row) => row.key);\n  const fresh = $json.subjects.filter((subject) => subject.key && !filmed.includes(subject.key));\n  const idea = fresh.find((subject) => subject.origin === 'idea');\n  return idea ? [idea] : fresh.slice(0, 25);\n})() }}",
+              "type": "array"
+            },
+            {
+              "id": "2",
+              "name": "notes",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "drop-what-was-already-filmed",
+      "name": "Drop what was already filmed",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "has-subject",
+              "leftValue": "={{ $json.subjects.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "anything-new-to-film",
+      "name": "Anything new to film?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2288,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You have {{ $('Your settings').first().json.scenes }} scenes of 8 seconds each.\n\nSubjects to choose from:\n{{ $json.subjects.map((s, i) => `${i + 1}. ${s.title}${s.summary ? ' | ' + s.summary : ''}`).join('\\n') }}\n{{ $json.notes ? '\\nYour last script was sent back. Write it again and fix this: ' + $json.notes : '' }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You write short vertical videos about {{ $('Your settings').first().json.niche }} for {{ $('Your settings').first().json.audience }}. Voice: {{ $('Your settings').first().json.tone }}. Language of every spoken line: {{ $('Your settings').first().json.language }}.\n\nPick the one subject that can be SHOWN, not only told. Then write it for a video model that has never read the news:\n- look: one sentence that every scene repeats word for word (place, light, palette, lens, and the narrator if someone is on screen: age, clothes, voice). It is what makes separate clips feel like one film.\n- scenes: one continuous 8-second shot each. In \"shot\", say what moves, how the camera moves, what we hear. In \"line\", the words spoken over it: 16 words at most, or they get cut.\n- Scene 1 opens on the most surprising true thing of the story. The last scene answers it, and ends on a question to the viewer.\n\nRules: state only what the subject says or what Wikipedia confirms, and look up any number or name you are not sure of. Never a real person's face or voice, a brand, a logo, or text on screen.",
+          "maxIterations": 8
+        }
+      },
+      "id": "write-the-script",
+      "name": "Write the script",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2544,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-6.2-sol"
+        },
+        "options": {}
+      },
+      "id": "writer-model",
+      "name": "Writer model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2480,
+        224
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "check-facts-on-wikipedia",
+      "name": "Check facts on Wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        2624,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"subjectNumber\",\n    \"topic\",\n    \"look\",\n    \"scenes\"\n  ],\n  \"properties\": {\n    \"subjectNumber\": {\n      \"type\": \"integer\",\n      \"description\": \"Number of the subject you picked\"\n    },\n    \"topic\": {\n      \"type\": \"string\",\n      \"description\": \"The subject in eight words at most\"\n    },\n    \"look\": {\n      \"type\": \"string\",\n      \"description\": \"The sentence every scene shares\"\n    },\n    \"scenes\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"shot\",\n          \"line\"\n        ],\n        \"properties\": {\n          \"shot\": {\n            \"type\": \"string\",\n            \"description\": \"What the camera sees and hears\"\n          },\n          \"line\": {\n            \"type\": \"string\",\n            \"description\": \"Words spoken, 16 at most\"\n          }\n        }\n      }\n    }\n  }\n}"
+      },
+      "id": "script-format",
+      "name": "Script format",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2768,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "hasOutputParser": true,
+        "text": "=Subject: {{ $('Drop what was already filmed').first().json.subjects[$json.output.subjectNumber - 1]?.title }}\nSource text: {{ $('Drop what was already filmed').first().json.subjects[$json.output.subjectNumber - 1]?.summary }}\n\nScript:\n{{ JSON.stringify($json.output, null, 2) }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are the editor who decides whether this script is worth paying to film. Audience: {{ $('Your settings').first().json.audience }}. Be hard to please: most first drafts are a 6.\n\nscore, from 0 to 10: does the first line stop a thumb, can every shot be filmed as written, does the end pay off the start?\nsafe: false when it shows or imitates a real person, plays on a tragedy, gives medical, legal or money advice, or claims something the source does not say.\nfix: the two or three changes that would raise the score most, as orders to the writer. Quote the words to change."
+            }
+          ]
+        }
+      },
+      "id": "score-the-script",
+      "name": "Score the script",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2992,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-6-luna"
+        },
+        "options": {}
+      },
+      "id": "fast-model",
+      "name": "Fast model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        3520,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"score\",\n    \"safe\",\n    \"fix\"\n  ],\n  \"properties\": {\n    \"score\": {\n      \"type\": \"number\",\n      \"description\": \"0 to 10\"\n    },\n    \"safe\": {\n      \"type\": \"boolean\"\n    },\n    \"fix\": {\n      \"type\": \"string\",\n      \"description\": \"Orders to the writer\"\n    }\n  }\n}"
+      },
+      "id": "score-format",
+      "name": "Score format",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        3200,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "film-it",
+                    "leftValue": "={{ $json.output.safe && $json.output.score >= $('Your settings').first().json.minScore }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "film it"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "rewrite",
+                    "leftValue": "={{ $runIndex < 2 }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "rewrite"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "give up"
+        }
+      },
+      "id": "good-enough-to-film",
+      "name": "Good enough to film?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        3504,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "subjects",
+              "value": "={{ $('Drop what was already filmed').first().json.subjects }}",
+              "type": "array"
+            },
+            {
+              "id": "2",
+              "name": "notes",
+              "value": "={{ $json.output.fix }}{{ $json.output.safe ? '' : ' It was also judged unsafe: change the angle or the subject.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "send-it-back-with-notes",
+      "name": "Send it back with notes",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2896,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "hasOutputParser": true,
+        "text": "=Networks: {{ $('Keep the channels you chose').first().json.networks.join(', ') }}\n\nThe video, as it will be heard and seen:\n{{ JSON.stringify($('Write the script').first().json.output, null, 2) }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You write the text posted under a video. One caption for each network listed, no other, in {{ $('Your settings').first().json.language }}, voice: {{ $('Your settings').first().json.tone }}.\n\nThe caption adds what the video leaves out: it never repeats the spoken lines. Plain text, no markdown, no link.\n- instagram, facebook: 2 to 4 short sentences, then 3 to 5 precise hashtags.\n- tiktok: one line of 150 characters at most, then 3 hashtags.\n- linkedin: 4 to 6 lines, one idea per line, no hashtag wall.\n- x, bluesky: 200 characters at most, no hashtag.\n- threads, mastodon: 300 characters at most, end on a question.\n- youtube: a description of 3 to 5 sentences.\nyoutubeTitle: 70 characters at most, says what we learn, no capitals for effect."
+            }
+          ]
+        }
+      },
+      "id": "write-the-captions",
+      "name": "Write the captions",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        3776,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"captions\",\n    \"youtubeTitle\"\n  ],\n  \"properties\": {\n    \"captions\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"network\",\n          \"text\"\n        ],\n        \"properties\": {\n          \"network\": {\n            \"type\": \"string\",\n            \"description\": \"As written in the list\"\n          },\n          \"text\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    },\n    \"youtubeTitle\": {\n      \"type\": \"string\"\n    }\n  }\n}"
+      },
+      "id": "captions-format",
+      "name": "Captions format",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        4000,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "topic",
+              "value": "={{ $('Write the script').first().json.output.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "key",
+              "value": "={{ ($('Drop what was already filmed').first().json.subjects[$('Write the script').first().json.output.subjectNumber - 1] ?? $('Drop what was already filmed').first().json.subjects[0]).key }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "look",
+              "value": "={{ $('Write the script').first().json.output.look }}",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "scenes",
+              "value": "={{ $('Write the script').first().json.output.scenes.slice(0, $('Your settings').first().json.scenes) }}",
+              "type": "array"
+            },
+            {
+              "id": "5",
+              "name": "captions",
+              "value": "={{ $json.output.captions }}",
+              "type": "array"
+            },
+            {
+              "id": "6",
+              "name": "youtubeTitle",
+              "value": "={{ $json.output.youtubeTitle }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "production-sheet",
+      "name": "Production sheet",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        0,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "scenes",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "look",
+        "options": {}
+      },
+      "id": "one-item-per-scene",
+      "name": "One item per scene",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://queue.fal.run/{{ $('Your settings').first().json.videoModel }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  prompt: `${$json.look} ${$json.scenes.shot} A voice says, in ${$('Your settings').first().json.language}: \"${$json.scenes.line}\" No text, no captions, no logo on screen.`,\n  aspect_ratio: '9:16',\n  duration: '8s',\n  resolution: '720p',\n  generate_audio: true\n}) }}"
+      },
+      "id": "film-the-scene",
+      "name": "Film the scene",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        416,
+        1216
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "tickets",
+        "options": {}
+      },
+      "id": "keep-the-tickets",
+      "name": "Keep the tickets",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        624,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "all-accepted",
+              "leftValue": "={{ $json.tickets.every((ticket) => ticket.request_id) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "every-scene-accepted",
+      "name": "Every scene accepted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        832,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "id": "let-it-render",
+      "name": "Let it render",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1072,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "tickets",
+        "options": {}
+      },
+      "id": "one-line-per-clip",
+      "name": "One line per clip",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        1280,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Keep the tickets').first().json.tickets[$itemIndex].status_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "ask-how-it-is-going",
+      "name": "Ask how it is going",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1488,
+        1216
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "tickets",
+        "options": {}
+      },
+      "id": "gather-the-answers",
+      "name": "Gather the answers",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a-scene-failed",
+                    "leftValue": "={{ $json.tickets.some((ticket) => ticket.status === 'COMPLETED' && ticket.error) }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "a scene failed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "all-filmed",
+                    "leftValue": "={{ $json.tickets.every((ticket) => ticket.status === 'COMPLETED') }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "all filmed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "too-long",
+                    "leftValue": "={{ $runIndex >= 45 }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "too long"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "still filming"
+        }
+      },
+      "id": "ready-yet",
+      "name": "Ready yet?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1904,
+        1184
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "tickets",
+        "options": {}
+      },
+      "id": "one-line-per-finished-clip",
+      "name": "One line per finished clip",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        2288,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Keep the tickets').first().json.tickets[$itemIndex].response_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "fetch-the-clip",
+      "name": "Fetch the clip",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2496,
+        1216
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "video.url",
+              "renameField": true,
+              "outputFieldName": "clips"
+            }
+          ]
+        },
+        "options": {
+          "keepMissing": true
+        }
+      },
+      "id": "put-the-clips-in-order",
+      "name": "Put the clips in order",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2704,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://fal.run/fal-ai/ffmpeg-api/merge-videos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 300000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ video_urls: $json.clips }) }}"
+      },
+      "id": "cut-the-scenes-together",
+      "name": "Cut the scenes together",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2912,
+        1216
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://fal.run/fal-ai/workflow-utilities/auto-subtitle",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 300000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  video_url: $json.video.url,\n  language: $('Your settings').first().json.languageCode,\n  font_size: 60,\n  highlight_color: 'yellow',\n  words_per_subtitle: 3,\n  position: 'bottom',\n  y_offset: -150\n}) }}"
+      },
+      "id": "burn-in-the-subtitles",
+      "name": "Burn in the subtitles",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3120,
+        1216
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "uploadFromUrl",
+        "fileUrl": "={{ $json.video?.url ?? $('Cut the scenes together').first().json.video.url }}"
+      },
+      "id": "send-the-video-to-nadia",
+      "name": "Send the video to Nadia",
+      "type": "n8n-nodes-nadia.nadia",
+      "typeVersion": 2,
+      "position": [
+        3392,
+        1216
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per channel: its caption, cut to the network's limit, and its settings.\nconst settings = $('Your settings').first().json;\nconst sheet = $('Production sheet').first().json;\nconst media = $input.first().json;\n\nconst LIMITS = { x: 280, bluesky: 300, threads: 500, mastodon: 500, instagram: 2200, tiktok: 2200, linkedin: 3000, youtube: 5000, facebook: 5000 };\n// TikTok and X carry their own \"made with AI\" label. Elsewhere the caption says it.\nconst POST_SETTINGS = {\n  instagram: { post_type: 'post' },\n  facebook: { post_type: 'post' },\n  tiktok: {\n    content_posting_method: 'DIRECT_POST', privacy_level: settings.tiktokPrivacy, video_made_with_ai: true,\n    comment: true, duet: false, stitch: false, autoAddMusic: 'no',\n    disclose: false, brand_content_toggle: false, brand_organic_toggle: false,\n  },\n  x: { who_can_reply_post: 'everyone', made_with_ai: true },\n  youtube: { title: sheet.youtubeTitle.slice(0, 100), type: settings.youtubeVisibility },\n};\n\nconst cut = (text, max) => (text.length <= max ? text : text.slice(0, max - 1).replace(/\\s+\\S*$/, '') + '…');\n\nreturn $('Keep the channels you chose').first().json.channels.map(({ id, name, network }) => {\n  const written = sheet.captions.find((caption) => caption.network.toLowerCase() === network)?.text ?? sheet.topic;\n  const notice = POST_SETTINGS[network]?.video_made_with_ai || POST_SETTINGS[network]?.made_with_ai ? '' : settings.aiNotice.trim();\n  const ending = notice ? `\\n\\n${notice}` : '';\n  return {\n    json: {\n      channelId: id, channel: name, network,\n      content: cut(written.trim(), LIMITS[network] - ending.length) + ending,\n      settings: POST_SETTINGS[network] ?? {},\n      mediaId: media.id, mediaPath: media.path,\n    },\n  };\n});\n"
+      },
+      "id": "one-post-per-channel",
+      "name": "One post per channel",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "createPost",
+        "workspaceId": "all",
+        "channelId": "={{ $json.channelId }}",
+        "type": "schedule",
+        "useFreeSlot": true,
+        "content": "={{ $json.content }}",
+        "settings": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "post_type": "={{ $json.settings.post_type }}",
+            "title": "={{ $json.settings.title }}",
+            "type": "={{ $json.settings.type }}",
+            "content_posting_method": "={{ $json.settings.content_posting_method }}",
+            "privacy_level": "={{ $json.settings.privacy_level }}",
+            "video_made_with_ai": "={{ $json.settings.video_made_with_ai }}",
+            "comment": "={{ $json.settings.comment }}",
+            "duet": "={{ $json.settings.duet }}",
+            "stitch": "={{ $json.settings.stitch }}",
+            "autoAddMusic": "={{ $json.settings.autoAddMusic }}",
+            "disclose": "={{ $json.settings.disclose }}",
+            "brand_content_toggle": "={{ $json.settings.brand_content_toggle }}",
+            "brand_organic_toggle": "={{ $json.settings.brand_organic_toggle }}",
+            "who_can_reply_post": "={{ $json.settings.who_can_reply_post }}",
+            "made_with_ai": "={{ $json.settings.made_with_ai }}"
+          },
+          "schema": [
+            {
+              "id": "post_type",
+              "displayName": "post_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "type": "string"
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "type": "string"
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "type": "string"
+            },
+            {
+              "id": "content_posting_method",
+              "displayName": "content_posting_method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "type": "string"
+            },
+            {
+              "id": "privacy_level",
+              "displayName": "privacy_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "type": "string"
+            },
+            {
+              "id": "video_made_with_ai",
+              "displayName": "video_made_with_ai",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "type": "boolean"
+            },
+            {
+              "id": "comment",
+              "displayName": "comment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "type": "boolean"
+            },
+            {
+              "id": "duet",
+              "displayName": "duet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "type": "boolean"
+            },
+            {
+              "id": "stitch",
+              "displayName": "stitch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "type": "boolean"
+            },
+            {
+              "id": "autoAddMusic",
+              "displayName": "autoAddMusic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "type": "string"
+            },
+            {
+              "id": "disclose",
+              "displayName": "disclose",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "type": "boolean"
+            },
+            {
+              "id": "brand_content_toggle",
+              "displayName": "brand_content_toggle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "type": "boolean"
+            },
+            {
+              "id": "brand_organic_toggle",
+              "displayName": "brand_organic_toggle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "type": "boolean"
+            },
+            {
+              "id": "who_can_reply_post",
+              "displayName": "who_can_reply_post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "type": "string"
+            },
+            {
+              "id": "made_with_ai",
+              "displayName": "made_with_ai",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "additionalFields": {
+          "media": {
+            "file": [
+              {
+                "id": "={{ $json.mediaId }}",
+                "path": "={{ $json.mediaPath }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "schedule-in-the-next-free-slot",
+      "name": "Schedule in the next free slot",
+      "type": "n8n-nodes-nadia.nadia",
+      "typeVersion": 2,
+      "position": [
+        3808,
+        1216
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "date",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "topic",
+              "value": "={{ $('Production sheet').first().json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "key",
+              "value": "={{ $('Production sheet').first().json.key }}",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "network",
+              "value": "={{ $('One post per channel').item.json.network }}",
+              "type": "string"
+            },
+            {
+              "id": "5",
+              "name": "channel",
+              "value": "={{ $('One post per channel').item.json.channel }}",
+              "type": "string"
+            },
+            {
+              "id": "6",
+              "name": "status",
+              "value": "={{ $json.error ? 'refused' : $json.approval === 'PENDING' ? 'waiting for your approval' : $('Schedule in the next free slot').params.type === 'draft' ? 'draft' : 'scheduled' }}",
+              "type": "string"
+            },
+            {
+              "id": "7",
+              "name": "link",
+              "value": "={{ ($json.approval === 'PENDING' ? ($json.warnings ?? []).join(' ').match(/https?:\\/\\/\\S+/)?.[0] : $json.link) ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "8",
+              "name": "video",
+              "value": "={{ $('One post per channel').item.json.mediaPath }}",
+              "type": "string"
+            },
+            {
+              "id": "9",
+              "name": "note",
+              "value": "={{ $json.error ?? ($json.warnings ?? []).join(' ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "one-row-per-post",
+      "name": "One row per post",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        4016,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Your settings').first().json.sheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Log"
+        },
+        "options": {
+          "cellFormat": "RAW"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "log-every-post",
+      "name": "Log every post",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4224,
+        1216
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Your settings').first().json.telegramChatId }}",
+        "text": "={{ (() => {\n  const esc = (text) => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n  const rows = $('One row per post').all().map((item) => item.json);\n  const line = (row) => `- ${esc(row.network)}, ${esc(row.channel)}: ${esc(row.status)}` + (row.status === 'refused' ? `. ${esc(row.note).slice(0, 200)}` : '');\n  const pending = [...new Set(rows.filter((row) => row.status.startsWith('waiting')).map((row) => row.link).filter(Boolean))];\n  return `<b>${esc(rows[0].topic)}</b>\\n\\n${rows.map(line).join('\\n')}`\n    + (pending.length ? `\\n\\n<b>Waiting for your yes in Nadia, nothing goes out before:</b>\\n${pending.map(esc).join('\\n')}` : '')\n    + `\\n\\nWatch it: ${esc(rows[0].video)}`;\n})() }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "tell-me-what-is-planned",
+      "name": "Tell me what is planned",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4432,
+        1216
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Every way the run can stop ends here: one sentence that says where, and why.\nconst item = $input.first().json;\nconst why = (error) => String(typeof error === 'string' ? error : error?.message ?? '').replace(/<[^>]+>/g, '');\n// What a node gave, when the run went that far.\nconst gave = (name) => ($(name).isExecuted ? $(name).first()?.json : undefined);\nconst feedError = gave('Read the headlines')?.error;\nconst failed = (item.tickets ?? []).map((ticket) => why(ticket.error)).filter(Boolean).join(' / ');\n\nconst REASONS = {\n  'Any channel to post to?': item.error\n    ? `Nadia did not list your channels: ${why(item.error)}`\n    : 'No connected channel matches \"networks\" and \"workspace\" in Your settings.',\n  'Anything new to film?': feedError\n    ? `The feed did not answer, and the Ideas tab has nothing new: ${why(feedError)}`\n    : 'Every idea and headline was already filmed. Add a line to the Ideas tab.',\n  'Write the script': `The script could not be written: ${why(item.error)}`,\n  'Score the script': `The script could not be scored: ${why(item.error)}`,\n  'Good enough to film?': `Three scripts in a row were turned down, nothing was filmed. Last notes: ${item.output?.fix ?? ''}`,\n  'Write the captions': `The captions could not be written: ${why(item.error)}`,\n  'Every scene accepted?': `fal.ai refused a scene: ${failed}`,\n  'Ready yet?': failed ? `A scene failed: ${failed}` : 'The scenes were still rendering after 15 minutes. fal.ai may still finish them.',\n  'Cut the scenes together': `The scenes were filmed but not joined: ${why(item.error)}`,\n  'Send the video to Nadia': `The video is ready but did not reach Nadia: ${why(item.error)}`,\n};\n\nreturn [{\n  json: {\n    date: $now.toISO(),\n    topic: gave('Production sheet')?.topic ?? '',\n    key: '', network: '', channel: '', status: 'failed', link: '',\n    video: gave('Cut the scenes together')?.video?.url ?? '',\n    note: REASONS[$prevNode.name] ?? `Stopped after ${$prevNode.name}: ${why(item.error)}`,\n  },\n}];\n"
+      },
+      "id": "say-what-went-wrong",
+      "name": "Say what went wrong",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4016,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Your settings').first().json.sheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Log"
+        },
+        "options": {
+          "cellFormat": "RAW"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "log-what-went-wrong",
+      "name": "Log what went wrong",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4224,
+        752
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Your settings').first().json.telegramChatId }}",
+        "text": "={{ (() => {\n  const esc = (text) => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n  const stop = $('Say what went wrong').first().json;\n  return `<b>No video this time${stop.topic ? ': ' + esc(stop.topic) : ''}</b>\\n\\n${esc(stop.note)}`\n    + (stop.video ? `\\n\\nThe video so far: ${esc(stop.video)}` : '');\n})() }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "tell-me-it-stopped",
+      "name": "Tell me it stopped",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4432,
+        752
+      ],
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Three mornings a week": {
+      "main": [
+        [
+          {
+            "node": "Your settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your settings": {
+      "main": [
+        [
+          {
+            "node": "List your Nadia channels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List your Nadia channels": {
+      "main": [
+        [
+          {
+            "node": "Keep the channels you chose",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep the channels you chose": {
+      "main": [
+        [
+          {
+            "node": "Any channel to post to?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any channel to post to?": {
+      "main": [
+        [
+          {
+            "node": "Read past videos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read past videos": {
+      "main": [
+        [
+          {
+            "node": "Read your ideas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read the headlines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read your ideas": {
+      "main": [
+        [
+          {
+            "node": "Shape the ideas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the headlines": {
+      "main": [
+        [
+          {
+            "node": "Shape the headlines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape the ideas": {
+      "main": [
+        [
+          {
+            "node": "Ideas first, then headlines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape the headlines": {
+      "main": [
+        [
+          {
+            "node": "Ideas first, then headlines",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Ideas first, then headlines": {
+      "main": [
+        [
+          {
+            "node": "Put the subjects in one list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Put the subjects in one list": {
+      "main": [
+        [
+          {
+            "node": "Drop what was already filmed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drop what was already filmed": {
+      "main": [
+        [
+          {
+            "node": "Anything new to film?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything new to film?": {
+      "main": [
+        [
+          {
+            "node": "Write the script",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the script": {
+      "main": [
+        [
+          {
+            "node": "Score the script",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score the script": {
+      "main": [
+        [
+          {
+            "node": "Good enough to film?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Good enough to film?": {
+      "main": [
+        [
+          {
+            "node": "Write the captions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send it back with notes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the captions": {
+      "main": [
+        [
+          {
+            "node": "Production sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Production sheet": {
+      "main": [
+        [
+          {
+            "node": "One item per scene",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per scene": {
+      "main": [
+        [
+          {
+            "node": "Film the scene",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Film the scene": {
+      "main": [
+        [
+          {
+            "node": "Keep the tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep the tickets": {
+      "main": [
+        [
+          {
+            "node": "Every scene accepted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every scene accepted?": {
+      "main": [
+        [
+          {
+            "node": "Let it render",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Let it render": {
+      "main": [
+        [
+          {
+            "node": "One line per clip",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One line per clip": {
+      "main": [
+        [
+          {
+            "node": "Ask how it is going",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask how it is going": {
+      "main": [
+        [
+          {
+            "node": "Gather the answers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gather the answers": {
+      "main": [
+        [
+          {
+            "node": "Ready yet?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send it back with notes": {
+      "main": [
+        [
+          {
+            "node": "Write the script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready yet?": {
+      "main": [
+        [
+          {
+            "node": "Say what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "One line per finished clip",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Let it render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One line per finished clip": {
+      "main": [
+        [
+          {
+            "node": "Fetch the clip",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch the clip": {
+      "main": [
+        [
+          {
+            "node": "Put the clips in order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Put the clips in order": {
+      "main": [
+        [
+          {
+            "node": "Cut the scenes together",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cut the scenes together": {
+      "main": [
+        [
+          {
+            "node": "Burn in the subtitles",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Burn in the subtitles": {
+      "main": [
+        [
+          {
+            "node": "Send the video to Nadia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send the video to Nadia": {
+      "main": [
+        [
+          {
+            "node": "One post per channel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One post per channel": {
+      "main": [
+        [
+          {
+            "node": "Schedule in the next free slot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule in the next free slot": {
+      "main": [
+        [
+          {
+            "node": "One row per post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One row per post": {
+      "main": [
+        [
+          {
+            "node": "Log every post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log every post": {
+      "main": [
+        [
+          {
+            "node": "Tell me what is planned",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Say what went wrong": {
+      "main": [
+        [
+          {
+            "node": "Log what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log what went wrong": {
+      "main": [
+        [
+          {
+            "node": "Tell me it stopped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Writer model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write the script",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check facts on Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "Write the script",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Script format": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Write the script",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fast model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Score the script",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Write the captions",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score format": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Score the script",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Captions format": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Write the captions",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

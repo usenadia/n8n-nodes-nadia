@@ -10,6 +10,7 @@ They are also what we submit to the [n8n template library](https://n8n.io/workfl
 | Send a Slack message for every post Nadia publishes | `published-post-to-slack.json` | **Trigger** on `post.published` → one Slack message per publication |
 | Log Instagram DMs from Nadia to Google Sheets | `dm-to-google-sheets.json` | **Trigger** on `dm.received` → one row per inbound DM |
 | Add emails captured by Nadia Instagram automations to Mailchimp | `email-captured-to-mailchimp.json` | **Trigger** on `automation.email_captured` → member created with the keyword as a tag, or tagged if already subscribed |
+| Turn headlines into multi-scene AI videos with Veo 3.1 and schedule them with Nadia | `headlines-to-ai-video.json` | Three mornings a week: a new subject (own ideas, then an RSS feed) → script written, scored and rewritten by AI → scenes rendered by Veo 3.1 on fal.ai, joined, subtitled → **one** Nadia node schedules it on every connected network (on YouTube, a draft to approve in the app) → Sheets log and Telegram message. 49 nodes |
 
 ## Importing one
 
@@ -40,7 +41,8 @@ a community node and the hygiene n8n asks of every template:
 - no node keeps its default name (`Google Sheets`, `Nadia`, `HTTP Request`…);
 - no `webhookId` (a fixed one collides between two imports), no API key typed
   into an HTTP header (use a credential), no picked spreadsheet, Slack channel
-  or Nadia channel, no e-mail address.
+  or Nadia channel, no e-mail address. An expression that reads
+  `Your settings`, or the name of a tab the template asks to create, is fine.
 
 n8n reviews a template against **n8n 3.0 itself** and sends it back as "not
 compatible with n8n 3.0" without naming the node. The Mailchimp one came back
@@ -52,7 +54,9 @@ The check holds the line since then:
 - every built-in node is exactly on the latest version **n8n 3.0.0** knows
   (Set 3.5, If and Filter 2.4 with `conditions.options.version` 4, Schedule
   Trigger 1.4, RSS Read 1.2, Slack 2.7, Google Sheets 4.7, Mailchimp 1, Basic
-  LLM Chain 1.9, OpenAI Chat Model 1.3): the table is `TYPE_VERSION` in the
+  LLM Chain 1.9, OpenAI Chat Model 1.3, AI Agent 3.1, Structured Output
+  Parser 1.3, HTTP Request 4.5, Switch 3.5, Merge 3.2, Split Out 1.1, Wait 1.1,
+  Telegram 1.2): the table is `TYPE_VERSION` in the
   script, read in the n8n repo at the tag `n8n@3.0.0`
   (`packages/nodes-base/nodes/<Node>/<Node>.node.ts`, `defaultVersion` or the
   highest of `version`), and a built-in node missing from it fails until it is
@@ -69,11 +73,26 @@ fresh n8n 3.5.6, default settings: node 0.7.0 installed from the nodes panel
 route, five cases (new address, known address, malformed address, wrong
 signature, second contact) against a fake Nadia API and a fake Mailchimp, and
 the editor of each opened to see every node drawn.
+The video one was run on 2026-12-28 on a fresh n8n 3.0.0 and a fresh 3.7.6:
+21 cases each (own idea, rewrite, three refusals, unsafe script, no channel,
+wrong key, dead feed, a scene refused or failed, a poll that breaks, a render
+that never ends, join, subtitles, upload and one post refused, draft…), with a
+real local Nadia (`local-go.sh`) and fakes for OpenAI, fal.ai, Google Sheets,
+Telegram and the feed. Never with the real services: no rendered video yet.
+The fakes are one small HTTPS server on the Docker network of n8n, which
+answers under the real host names (`--network-alias queue.fal.run`…, its
+authority in `NODE_EXTRA_CA_CERTS`): the template runs as it ships.
 Before sending a template: run it and open its editor on
 `docker.n8n.io/n8nio/n8n:3.0.0`, not only on the latest image.
 
 Values the user has to fill go in a **Set** node named `Your settings` when
 there is more than a picker to set (feed URL, template id).
+
+Two traps met on the video template: a Nadia node whose **Type** is an
+expression is refused (« Parameter "Date" is required », n8n then shows every
+conditional field), so the type stays a fixed choice; and a Nadia node fed with
+several networks takes its **Channel Settings** from the item, one expression
+per setting: those a network does not have come out undefined and are not sent.
 
 ### Images
 
@@ -103,3 +122,4 @@ after it: `images/<template>.png` (for example
 | `published-post-to-slack.json` | _pending submission_ |
 | `dm-to-google-sheets.json` | _pending submission_ |
 | `email-captured-to-mailchimp.json` | submitted 2026-12-13 (portal id 25033), sent back three times ("not compatible with n8n 3.0": Mailchimp nodes on 1.1, unknown to n8n 3.0.0), resubmitted 2026-12-17 with Mailchimp on version 1, under human review |
+| `headlines-to-ai-video.json` | _not submitted: Vincent sees the canvas first, then one real run_ |
