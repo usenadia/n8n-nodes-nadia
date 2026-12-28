@@ -1,6 +1,8 @@
 services:
   n8n:
-    image: docker.n8n.io/n8nio/n8n:latest
+    # n8n 3, pinned: `latest` keeps whatever an older pull left on the machine,
+    # an n8n 2 included. The version the templates were last run on.
+    image: docker.n8n.io/n8nio/n8n:3.7.6
     container_name: nadia-n8n-demo
     ports:
       - '5678:5678'

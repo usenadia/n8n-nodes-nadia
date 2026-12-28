@@ -1,6 +1,6 @@
 # n8n demo environment
 
-Local n8n for testing the Nadia node and recording the verification video.
+Local n8n 3 (pinned to 3.7.6 in `docker-compose.yml`) for testing the Nadia node and recording the verification video.
 
 ## Requirements
 
