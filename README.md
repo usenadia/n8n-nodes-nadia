@@ -207,6 +207,10 @@ The node reads them live from `GET /integration-settings/:id` and renders them
 as real fields (a setting with a fixed list of values is a dropdown), so they
 stay in step with the app without a release here.
 
+A setting left empty takes the channel's **post defaults** (in Nadia, Settings →
+Post defaults), when it has one. A setting with a default starts out of the
+list: add it to send another value for this post, which wins.
+
 > **The settings shown belong to another channel, or none appear?** Close the
 > node and open it again: n8n reloads them for the selected channel then. In
 > place, n8n reloads them on a channel change only while no other field of the

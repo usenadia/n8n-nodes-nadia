@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.3
+
+- **Create Post** starts from the channel's post defaults, set in Nadia (Settings
+  → Post defaults): a channel setting left empty in the node is no longer sent,
+  so the default applies. A setting the channel has a default for is no longer
+  mandatory and starts out of the list; add it to send another value for this
+  post.
+
 ## 0.9.2
 
 - With *On Error* set to continue, `error` gives the reason Nadia answered after

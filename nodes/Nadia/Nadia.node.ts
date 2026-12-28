@@ -920,12 +920,25 @@ export class Nadia implements INodeType {
 
 				const required: string[] = Array.isArray(schema.required) ? schema.required : [];
 
+				// A setting this channel has a default for is neither mandatory nor
+				// shown: n8n fills an untouched toggle with `false`, which would win
+				// over the default. Added by hand, it wins for this post.
+				let defaults: IDataObject = {};
+				try {
+					defaults =
+						(await nadiaApiRequest.call(this, 'GET', `/integrations/${channelId}/defaults`))
+							?.defaults ?? {};
+				} catch {
+					// a key without the right to read them: every setting is shown
+				}
+
 				const fields: ResourceMapperField[] = Object.entries(
 					schema.properties as Record<string, IDataObject>,
 				).map(([key, definition]) => ({
 					id: key,
 					displayName: String(definition?.title || key),
-					required: required.includes(key),
+					required: required.includes(key) && !(key in defaults),
+					removed: key in defaults,
 					defaultMatch: false,
 					display: true,
 					canBeUsedToMatch: false,
@@ -1297,12 +1310,29 @@ async function createPost(this: IExecuteFunctions, i: number): Promise<IDataObje
 					},
 				],
 				...(additionalFields.group ? { group: additionalFields.group as string } : {}),
-				settings: (settingsParam?.value ?? {}) as IDataObject,
+				settings: sentSettings(settingsParam),
 			},
 		],
 	};
 
 	return nadiaApiRequest.call(this, 'POST', '/posts', body);
+}
+
+/**
+ * The settings the user filled. n8n sends `null` for a field left empty, and
+ * keeps the value of a field taken off: sent, both would win over the
+ * channel's own default in Nadia.
+ */
+function sentSettings(param: {
+	value?: IDataObject | null;
+	schema?: ResourceMapperField[];
+}): IDataObject {
+	const off = new Set((param?.schema ?? []).filter((f) => f.removed).map((f) => f.id));
+	return Object.fromEntries(
+		Object.entries(param?.value ?? {}).filter(
+			([key, value]) => value !== null && value !== undefined && !off.has(key),
+		),
+	) as IDataObject;
 }
 
 async function uploadFile(this: IExecuteFunctions, i: number): Promise<IDataObject> {
