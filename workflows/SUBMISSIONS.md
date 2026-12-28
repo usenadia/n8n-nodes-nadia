@@ -207,7 +207,7 @@ image went in *Additional info*.
 ```markdown
 ![Workflow](https://usenadia.com/n8n/headlines-to-ai-video.png)
 
-> **Community node.** This template uses `n8n-nodes-nadia`, verified by n8n: it installs on n8n Cloud and on self-hosted n8n 3 with the default settings. In the nodes panel, search for "Nadia" and click Install. [Installation guide](https://usenadia.com/docs/integrations/n8n).
+> **Community node.** This template uses `n8n-nodes-nadia`, verified by n8n: it installs on n8n Cloud and on self-hosted n8n 3 with the default settings. In the nodes panel, search for "Nadia" and click Install. [Installation guide](https://usenadia.com/docs/integrations/n8n). Tested with version 0.9.1 on n8n 3.0.0 and 3.7.6.
 
 ## Who is this for
 
