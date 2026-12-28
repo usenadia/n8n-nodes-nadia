@@ -322,6 +322,49 @@ describe('getChannelSettingsMapping', () => {
 		expect(fields.find((f) => f.id === 'disclose')?.displayName).toBe('disclose');
 	});
 
+	// Post defaults of the channel: what they give is neither mandatory nor
+	// shown, so nothing left untouched wins over them.
+	it('hides the settings the channel has a default for', async () => {
+		const context = makeContext({
+			required: ['privacy_level', 'content_posting_method'],
+			properties: {
+				privacy_level: { type: 'string', enum: ['PUBLIC'] },
+				comment: { type: 'boolean' },
+				content_posting_method: { type: 'string' },
+			},
+		});
+		const http = context.helpers.httpRequestWithAuthentication;
+		const schema = await http();
+		http.mockClear();
+		http.mockImplementation(async (_: string, { url }: { url: string }) =>
+			url.endsWith('/integrations/chan-1/defaults')
+				? { defaults: { privacy_level: 'PUBLIC', comment: true, hashtags: ['a'] } }
+				: schema,
+		);
+		const { fields } = await node.methods.resourceMapping.getChannelSettingsMapping.call(
+			context as never,
+		);
+		expect(fields.map((f) => [f.id, f.required, f.removed])).toEqual([
+			['privacy_level', false, true],
+			['comment', false, true],
+			['content_posting_method', true, false],
+		]);
+	});
+
+	it('shows every setting when the defaults cannot be read', async () => {
+		const context = makeContext({ required: ['a'], properties: { a: { type: 'string' } } });
+		const http = context.helpers.httpRequestWithAuthentication;
+		const schema = await http();
+		http.mockImplementation(async (_: string, { url }: { url: string }) => {
+			if (url.endsWith('/defaults')) throw new Error('403');
+			return schema;
+		});
+		const { fields } = await node.methods.resourceMapping.getChannelSettingsMapping.call(
+			context as never,
+		);
+		expect(fields).toEqual([expect.objectContaining({ id: 'a', required: true, removed: false })]);
+	});
+
 	// Providers with nothing to configure answer with a sentence, not a schema.
 	it('returns no field when the provider needs no settings', async () => {
 		const context = makeContext('No additional settings required');
@@ -419,7 +462,11 @@ describe('content board operations', () => {
 });
 
 describe('comments and private messages', () => {
-	const run = async (operation: string, params: Record<string, unknown>, response: unknown = {}) => {
+	const run = async (
+		operation: string,
+		params: Record<string, unknown>,
+		response: unknown = {},
+	) => {
 		const httpRequestWithAuthentication = jest.fn().mockResolvedValue(response);
 		const context = {
 			getInputData: () => [{ json: {} }],
@@ -534,7 +581,11 @@ describe('comments and private messages', () => {
 		const conversation = await run('getConversation', { channelId: 'ig1', conversationId: null });
 		expect(conversation.e?.message).toBe('Conversation ID is empty');
 		expect(conversation.request).toBeUndefined();
-		const comment = await run('replyToComment', { channelId: 'ig1', commentId: ' ', replyText: 'x' });
+		const comment = await run('replyToComment', {
+			channelId: 'ig1',
+			commentId: ' ',
+			replyText: 'x',
+		});
 		expect(comment.e?.message).toBe('Comment ID is empty');
 		expect(comment.request).toBeUndefined();
 	});
@@ -551,8 +602,9 @@ describe('Delete Post: an action that waits for a yes (428)', () => {
 	const run = async (params: Record<string, unknown>, ...answers: Array<[number, unknown]>) => {
 		const httpRequestWithAuthentication = jest.fn();
 		for (const [statusCode, body] of answers) {
-			httpRequestWithAuthentication.mockImplementationOnce(async (_c: string, req: { returnFullResponse?: boolean }) =>
-				req.returnFullResponse ? { statusCode, body, headers: {} } : body,
+			httpRequestWithAuthentication.mockImplementationOnce(
+				async (_c: string, req: { returnFullResponse?: boolean }) =>
+					req.returnFullResponse ? { statusCode, body, headers: {} } : body,
 			);
 		}
 		const context = {
@@ -622,7 +674,9 @@ describe('Delete Post: an action that waits for a yes (428)', () => {
 	});
 
 	it('another refusal still fails the node', async () => {
-		await expect(run({ postId: 'p1' }, [404, { msg: 'Post not found' }])).rejects.toThrow(/Post not found/);
+		await expect(run({ postId: 'p1' }, [404, { msg: 'Post not found' }])).rejects.toThrow(
+			/Post not found/,
+		);
 	});
 });
 
@@ -707,13 +761,31 @@ describe('version 2: optional fields live in collections', () => {
 
 	it('refuses a listed file without its path', async () => {
 		await expect(
-			run('createPost', { ...post, additionalFields: { media: { file: [{ id: 'm1', path: '' }] } } }),
+			run('createPost', {
+				...post,
+				additionalFields: { media: { file: [{ id: 'm1', path: '' }] } },
+			}),
 		).rejects.toThrow('missing `path`');
 	});
 
 	it('sends a post without media when none is given', async () => {
 		const { body } = await run('createPost', { ...post, additionalFields: {} });
 		expect(image(body)).toEqual([]);
+	});
+
+	it('sends only the settings filled, so the channel’s defaults give the rest', async () => {
+		const { body } = await run('createPost', {
+			...post,
+			additionalFields: {},
+			settings: {
+				value: { title: null, comment: false, duet: false, privacy_level: 'SELF_ONLY' },
+				schema: [
+					{ id: 'comment', removed: false },
+					{ id: 'duet', removed: true },
+				],
+			},
+		});
+		expect(body.posts[0].settings).toEqual({ comment: false, privacy_level: 'SELF_ONLY' });
 	});
 
 	it('still reads the JSON Media field of a version 1 node', async () => {
