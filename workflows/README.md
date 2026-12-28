@@ -141,4 +141,4 @@ after it: `images/<template>.png` (for example
 | `published-post-to-slack.json` | _pending submission_ |
 | `dm-to-google-sheets.json` | _pending submission_ |
 | `email-captured-to-mailchimp.json` | submitted 2026-12-13 (portal id 25033), sent back three times ("not compatible with n8n 3.0": Mailchimp nodes on 1.1, unknown to n8n 3.0.0), resubmitted 2026-12-17 with Mailchimp on version 1, under human review |
-| `headlines-to-ai-video.json` | _not submitted: run once for real on 2026-12-28 (drafts), waiting for Vincent's yes_ |
+| `headlines-to-ai-video.json` | submitted 2026-12-28 (portal id 26781), AI check "Everything OK", under human review (3 to 5 business days); the portal rewrote the title as "Create RSS-based Veo 3.1 videos and schedule posts with Nadia and Telegram" and has no field to change it |

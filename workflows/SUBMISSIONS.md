@@ -193,9 +193,12 @@ For double opt-in, set Status to `pending` in **Add subscriber**: Mailchimp send
 
 **File** `headlines-to-ai-video.json`
 
-Not sent. It ran once for real on 2026-12-28 (Claude models in place of the
-OpenAI ones, drafts only). Before sending: one look at the subtitles as they are
-now set, Vincent's yes, and n8n's answer about the template before it.
+Sent on 2026-12-28 (portal id 26781), under human review. The portal takes no
+title and no single description any more: its AI writes both from the JSON, in
+fields (overview, steps, setup, requirements, customization, additional info).
+Its title cannot be changed there; the fields can, and must be read again: its
+draft said the YouTube post is scheduled, it is a draft to approve. The canvas
+image went in *Additional info*.
 
 **Title** Turn headlines into multi-scene AI videos for TikTok and Instagram with Veo 3.1
 
