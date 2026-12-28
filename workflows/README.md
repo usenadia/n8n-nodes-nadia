@@ -81,14 +81,21 @@ real local Nadia (`local-go.sh`) and fakes for OpenAI, fal.ai, Google Sheets,
 Telegram and the feed.
 It was also run once for real the same day, on n8n 3.7.6, everything left as
 drafts: fal.ai, Google Sheets, Telegram and Nadia for real, the two OpenAI
-models replaced by Claude ones (no OpenAI key at hand), so **the two OpenAI
-nodes only ever ran against a fake**. What the real run changed: the scorer now
+models replaced by Claude ones. What the real run changed: the scorer now
 knows the rules the writer works under and the notes it already gave, and the
 writer gets its last draft back (before, three drafts out of three were
 refused, the notes contradicting each other); the script may no longer ask for
 lines or diagrams, which Veo draws wrong; the subtitles left the bottom edge.
-On `auto-subtitle`, `y_offset` moved nothing while the entrance animation was
-on; the animation is off since, and that last setting has not been rendered.
+Run again for real the same evening on a fresh n8n **3.0.0**, default settings,
+the shipped JSON with only **Your settings**, the credentials and *Draft*
+filled in: 2 min 53, no failed node, four drafts. The two OpenAI nodes answered
+with the real `gpt-6.2-sol` and `gpt-6-luna`, through fal's OpenAI-compatible
+address (`https://fal.run/openrouter/router/openai/v1` as the credential's base
+URL, the fal key as API key): no OpenAI key needed for a test. It showed that
+`y_offset` on `auto-subtitle` moves nothing, animation or not (removed; the
+subtitles sit at mid-height), and that Veo films a comparison to the letter
+("eye-shaped" gave an eyeball in the desert): the writer now describes what is
+really there.
 Never test one node of this workflow by a partial run started over the API: n8n
 ran the whole chain again and three scenes were paid twice.
 The fakes are one small HTTPS server on the Docker network of n8n, which
