@@ -207,6 +207,34 @@ describe('Create Post', () => {
 	});
 });
 
+describe('On Error: Continue', () => {
+	// n8n's message for a 400 is « Bad request - please check your parameters »:
+	// a workflow that goes on after a refused post needs what Nadia answered.
+	it('gives the reason Nadia answered with the message, in one field', async () => {
+		const context = {
+			getInputData: () => [{ json: {} }],
+			getNodeParameter: (name: string, _i: number, fallback?: unknown) =>
+				({ operation: 'createPost', channelId: 'c1', type: 'now', content: 'Live' })[name] ?? fallback,
+			getCredentials: jest.fn().mockResolvedValue({ apiKey: 'k', host: 'https://h/api' }),
+			helpers: {
+				httpRequestWithAuthentication: jest.fn().mockRejectedValue({
+					message: 'Request failed with status code 400',
+					response: { status: 400, data: { msg: 'privacy_level is required' } },
+				}),
+			},
+			continueOnFail: () => true,
+			getNode: () => ({ name: 'Nadia' }),
+		};
+		const [items] = await node.execute.call(context as never);
+		expect(items).toEqual([
+			{
+				json: { error: expect.stringMatching(/.+: privacy_level is required$/) },
+				pairedItem: { item: 0 },
+			},
+		]);
+	});
+});
+
 describe('Get Posts', () => {
 	const run = async (params: Record<string, unknown>) => {
 		const httpRequestWithAuthentication = jest.fn().mockResolvedValue({ posts: [] });

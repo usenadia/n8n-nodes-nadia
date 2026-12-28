@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.2
+
+- With *On Error* set to continue, `error` gives the reason Nadia answered after
+  n8n's own text (« Bad request - please check your parameters: … »), which used
+  to come alone.
+
 ## 0.9.1
 
 - On a YouTube channel, **Create Post** creates a draft that you approve in the

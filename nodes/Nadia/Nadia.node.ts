@@ -1100,8 +1100,13 @@ export class Nadia implements INodeType {
 				);
 			} catch (error) {
 				if (this.continueOnFail()) {
+					// The message of an API error is generic (« Bad request - please check
+					// your parameters »): what Nadia answered is in its description. Both
+					// in `error`, alone in the item: beside another field, n8n no longer
+					// sends the item to the error output (On Error: Using Error Output).
+					const { message, description } = error as NodeApiError;
 					returnData.push({
-						json: { error: (error as Error).message },
+						json: { error: description ? `${message}: ${description}` : message },
 						pairedItem: { item: i },
 					});
 					continue;
