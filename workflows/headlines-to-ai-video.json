@@ -1,25 +1,25 @@
 {
-  "name": "Turn headlines into multi-scene AI videos with Veo 3.1 and schedule them with Nadia",
+  "name": "Turn headlines into multi-scene AI videos for TikTok and Instagram with Veo 3.1",
   "nodes": [
     {
       "parameters": {
-        "content": "## Turn headlines into multi-scene AI videos, scheduled on your networks\n\n> **Community node.** This template uses `n8n-nodes-nadia`, verified by n8n: on n8n Cloud or self-hosted n8n 3, search for \"Nadia\" in the nodes panel and click Install. [Guide](https://usenadia.com/docs/integrations/n8n).\n\nA headline or your own idea becomes a vertical video in three scenes, with a voice and subtitles. One Nadia node then plans it on every network you connected.\n\n### How it works\n\n1. It picks a subject you never filmed, from the **Ideas** tab or an RSS feed.\n2. One AI writes the script, another marks it: under 8 out of 10, it is written again.\n3. Veo 3.1 films each scene on fal.ai, then the scenes are joined and subtitled.\n4. Nadia schedules it in the next free slot of each channel. **On YouTube it stays a draft until you approve it in Nadia**: the Telegram message has the link.\n5. Whatever stops the run, you are told where and why.\n\n### Setup\n\n1. Google Sheets: a file with two tabs, **Log** (empty) and **Ideas** (columns `idea`, `notes`). Paste its address in **Your settings**.\n2. fal.ai: a Header Auth credential, name `Authorization`, value `Key <your key>`.\n3. Add the OpenAI, Telegram and Nadia credentials. Nadia: key from Settings -> API, host `https://app.usenadia.com/api`.\n4. Fill **Your settings**: chat ID, feed, tone, networks. `tiktokPrivacy` starts on `SELF_ONLY` (only you); `PUBLIC_TO_EVERYONE` shows it to all.\n5. First run: set **Schedule in the next free slot** to *Draft*.\n\n### Cost\n\nAbout $1.25 a video on fal.ai (3 scenes of 8 seconds), plus a few cents of OpenAI.",
-        "width": 576,
-        "height": 672
+        "content": "## Turn headlines into multi-scene AI videos for TikTok and Instagram\n\n> **Community node.** This template uses `n8n-nodes-nadia`, verified by n8n: on n8n Cloud or self-hosted n8n 3, search for \"Nadia\" in the nodes panel and click Install. [Guide](https://usenadia.com/docs/integrations/n8n).\n\nA headline becomes a vertical video in three scenes, with a voice and subtitles, planned on your networks with a caption for each.\n\n### How it works\n\n1. It picks a subject you never filmed, from an RSS feed.\n2. One AI writes the script, another marks it: under 8 out of 10, it is written again.\n3. Veo 3.1 films each scene on fal.ai, then the scenes are joined and subtitled.\n4. It is scheduled in the next free slot of each channel. **On YouTube it stays a draft until you approve it in Nadia**: the Telegram message has the link.\n5. Whatever stops the run, you are told where and why.\n\n### Setup\n\n1. Google Sheets: a file with an empty tab named **Log**. Paste its address in **Your settings**.\n2. fal.ai: a Header Auth credential, name `Authorization`, value `Key <your key>`.\n3. Add the OpenAI, Telegram and Nadia credentials. Nadia: key from Settings -> API, host `https://app.usenadia.com/api`.\n4. Fill **Your settings**: chat ID, feed, tone, networks. `tiktokPrivacy` starts on `SELF_ONLY` (only you); `PUBLIC_TO_EVERYONE` shows it to all.\n5. First run: set **Schedule in the next free slot** to *Draft*.\n\n### Cost\n\nAbout $1.25 a video on fal.ai (3 scenes of 8 seconds), plus a few cents of OpenAI.",
+        "width": 496,
+        "height": 864
       },
       "id": "sticky-note",
       "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -648,
+        -568,
         -384
       ]
     },
     {
       "parameters": {
-        "content": "## 1. Find a subject nobody filmed yet\nYour ideas go first, then the RSS feed. Everything in the Log tab is skipped. No channel connected, no new subject: it stops here, before anything is paid.",
-        "width": 2448,
+        "content": "## 1. Find a subject nobody filmed yet\nThe subjects come from the RSS feed; whatever is already in the Log tab is skipped. No channel connected, no new subject: it stops here, before anything is paid.",
+        "width": 2032,
         "height": 864,
         "color": 7
       },
@@ -44,7 +44,7 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2432,
+        2016,
         -384
       ]
     },
@@ -61,7 +61,7 @@
       "typeVersion": 1,
       "position": [
         -40,
-        960
+        528
       ]
     },
     {
@@ -77,7 +77,7 @@
       "typeVersion": 1,
       "position": [
         2240,
-        960
+        528
       ]
     },
     {
@@ -93,14 +93,14 @@
       "typeVersion": 1,
       "position": [
         3344,
-        960
+        528
       ]
     },
     {
       "parameters": {
         "content": "## If anything stops\nOne place for every failure: a line in the Log tab and a message that says which step, and why. The subject comes back at the next run.",
-        "width": 656,
-        "height": 384,
+        "width": 784,
+        "height": 864,
         "color": 7
       },
       "id": "sticky-note6",
@@ -108,8 +108,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3968,
-        544
+        3840,
+        -384
       ]
     },
     {
@@ -338,31 +338,6 @@
     },
     {
       "parameters": {
-        "documentId": {
-          "__rl": true,
-          "mode": "url",
-          "value": "={{ $('Your settings').first().json.sheetUrl }}"
-        },
-        "sheetName": {
-          "__rl": true,
-          "mode": "name",
-          "value": "Ideas"
-        },
-        "options": {}
-      },
-      "id": "read-your-ideas",
-      "name": "Read your ideas",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [
-        1248,
-        -192
-      ],
-      "alwaysOutputData": true,
-      "executeOnce": true
-    },
-    {
-      "parameters": {
         "url": "={{ $('Your settings').first().json.feedUrl }}",
         "options": {}
       },
@@ -380,109 +355,16 @@
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "1",
-              "name": "key",
-              "value": "={{ $json.idea ?? '' }}",
-              "type": "string"
-            },
-            {
-              "id": "2",
-              "name": "title",
-              "value": "={{ $json.idea ?? '' }}",
-              "type": "string"
-            },
-            {
-              "id": "3",
-              "name": "summary",
-              "value": "={{ $json.notes ?? '' }}",
-              "type": "string"
-            },
-            {
-              "id": "4",
-              "name": "origin",
-              "value": "idea",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "id": "shape-the-ideas",
-      "name": "Shape the ideas",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.5,
-      "position": [
-        1456,
-        -192
-      ]
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "1",
-              "name": "key",
-              "value": "={{ $json.link ?? '' }}",
-              "type": "string"
-            },
-            {
-              "id": "2",
-              "name": "title",
-              "value": "={{ $json.title ?? '' }}",
-              "type": "string"
-            },
-            {
-              "id": "3",
-              "name": "summary",
-              "value": "={{ ($json.contentSnippet ?? '').slice(0, 600) }}",
-              "type": "string"
-            },
-            {
-              "id": "4",
-              "name": "origin",
-              "value": "headline",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "id": "shape-the-headlines",
-      "name": "Shape the headlines",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.5,
-      "position": [
-        1456,
-        0
-      ]
-    },
-    {
-      "parameters": {},
-      "id": "ideas-first-then-headlines",
-      "name": "Ideas first, then headlines",
-      "type": "n8n-nodes-base.merge",
-      "typeVersion": 3.2,
-      "position": [
-        1664,
-        0
-      ]
-    },
-    {
-      "parameters": {
         "aggregate": "aggregateAllItemData",
-        "destinationFieldName": "subjects",
+        "destinationFieldName": "headlines",
         "options": {}
       },
-      "id": "put-the-subjects-in-one-list",
-      "name": "Put the subjects in one list",
+      "id": "put-the-headlines-in-one-list",
+      "name": "Put the headlines in one list",
       "type": "n8n-nodes-base.aggregate",
       "typeVersion": 1,
       "position": [
-        1872,
+        1456,
         0
       ]
     },
@@ -493,7 +375,7 @@
             {
               "id": "1",
               "name": "subjects",
-              "value": "={{ (() => {\n  const filmed = $('Read past videos').all().map((row) => row.json).filter((row) => row.status !== 'failed').map((row) => row.key);\n  const fresh = $json.subjects.filter((subject) => subject.key && !filmed.includes(subject.key));\n  const idea = fresh.find((subject) => subject.origin === 'idea');\n  return idea ? [idea] : fresh.slice(0, 25);\n})() }}",
+              "value": "={{ (() => {\n  const filmed = $('Read past videos').all().map((row) => row.json).filter((row) => row.status !== 'failed').map((row) => row.key);\n  return $json.headlines\n    .filter((headline) => headline.link && !filmed.includes(headline.link))\n    .slice(0, 25)\n    .map((headline) => ({ key: headline.link, title: headline.title ?? '', summary: (headline.contentSnippet ?? '').slice(0, 600) }));\n})() }}",
               "type": "array"
             },
             {
@@ -511,7 +393,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        2080,
+        1664,
         0
       ]
     },
@@ -545,17 +427,17 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        2288,
+        1872,
         0
       ]
     },
     {
       "parameters": {
         "promptType": "define",
-        "text": "=You have {{ $('Your settings').first().json.scenes }} scenes of 8 seconds each.\n\nSubjects to choose from:\n{{ $json.subjects.map((s, i) => `${i + 1}. ${s.title}${s.summary ? ' | ' + s.summary : ''}`).join('\\n') }}\n{{ $json.notes ? '\\nYour last script was sent back. Write it again and fix this: ' + $json.notes : '' }}",
+        "text": "=You have {{ $('Your settings').first().json.scenes }} scenes of 8 seconds each.\n\nSubjects to choose from:\n{{ $json.subjects.map((s, i) => `${i + 1}. ${s.title}${s.summary ? ' | ' + s.summary : ''}`).join('\\n') }}\n{{ $json.notes ? '\\nYour last script was sent back:\\n' + JSON.stringify($json.draft, null, 2) + '\\n\\nKeep what works. Change this: ' + $json.notes : '' }}",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "=You write short vertical videos about {{ $('Your settings').first().json.niche }} for {{ $('Your settings').first().json.audience }}. Voice: {{ $('Your settings').first().json.tone }}. Language of every spoken line: {{ $('Your settings').first().json.language }}.\n\nPick the one subject that can be SHOWN, not only told. Then write it for a video model that has never read the news:\n- look: one sentence that every scene repeats word for word (place, light, palette, lens, and the narrator if someone is on screen: age, clothes, voice). It is what makes separate clips feel like one film.\n- scenes: one continuous 8-second shot each. In \"shot\", say what moves, how the camera moves, what we hear. In \"line\", the words spoken over it: 16 words at most, or they get cut.\n- Scene 1 opens on the most surprising true thing of the story. The last scene answers it, and ends on a question to the viewer.\n\nRules: state only what the subject says or what Wikipedia confirms, and look up any number or name you are not sure of. Never a real person's face or voice, a brand, a logo, or text on screen.",
+          "systemMessage": "=You write short vertical videos about {{ $('Your settings').first().json.niche }} for {{ $('Your settings').first().json.audience }}. Voice: {{ $('Your settings').first().json.tone }}. Language of every spoken line: {{ $('Your settings').first().json.language }}.\n\nPick the one subject that can be SHOWN, not only told. Then write it for a video model that has never read the news:\n- look: one sentence that every scene repeats word for word (place, light, palette, lens, and the narrator if someone is on screen: age, clothes, voice). It is what makes separate clips feel like one film.\n- scenes: one continuous 8-second shot each. In \"shot\", say what moves, how the camera moves, what we hear. In \"line\", the words spoken over it: 16 words at most, or they get cut.\n- Scene 1 opens on the most surprising true thing of the story. The last scene answers it, and ends on a question to the viewer.\n\nRules: state only what the subject says or what Wikipedia confirms, and look up any number or name you are not sure of. Never a real person's face or voice, a brand, a logo, or text on screen. Film things, not diagrams: no arrow, line, map or glowing trace, the video model draws them wrong.",
           "maxIterations": 8
         }
       },
@@ -564,7 +446,7 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        2544,
+        2128,
         0
       ],
       "retryOnFail": true,
@@ -586,7 +468,7 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        2480,
+        2064,
         224
       ]
     },
@@ -597,7 +479,7 @@
       "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
       "typeVersion": 1,
       "position": [
-        2624,
+        2208,
         256
       ]
     },
@@ -611,7 +493,7 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        2768,
+        2352,
         224
       ]
     },
@@ -619,11 +501,11 @@
       "parameters": {
         "promptType": "define",
         "hasOutputParser": true,
-        "text": "=Subject: {{ $('Drop what was already filmed').first().json.subjects[$json.output.subjectNumber - 1]?.title }}\nSource text: {{ $('Drop what was already filmed').first().json.subjects[$json.output.subjectNumber - 1]?.summary }}\n\nScript:\n{{ JSON.stringify($json.output, null, 2) }}",
+        "text": "=Subject: {{ $('Drop what was already filmed').first().json.subjects[$json.output.subjectNumber - 1]?.title }}\nSource text: {{ $('Drop what was already filmed').first().json.subjects[$json.output.subjectNumber - 1]?.summary }}\n\nScript:\n{{ JSON.stringify($json.output, null, 2) }}{{ $('Send it back with notes').isExecuted ? '\\n\\nThis is a new draft. Your notes on the last one were: ' + $('Send it back with notes').first().json.notes + '\\nIf they were followed, do not ask for the opposite now.' : '' }}",
         "messages": {
           "messageValues": [
             {
-              "message": "=You are the editor who decides whether this script is worth paying to film. Audience: {{ $('Your settings').first().json.audience }}. Be hard to please: most first drafts are a 6.\n\nscore, from 0 to 10: does the first line stop a thumb, can every shot be filmed as written, does the end pay off the start?\nsafe: false when it shows or imitates a real person, plays on a tragedy, gives medical, legal or money advice, or claims something the source does not say.\nfix: the two or three changes that would raise the score most, as orders to the writer. Quote the words to change."
+              "message": "=You are the editor who decides whether this script is worth paying to film. Audience: {{ $('Your settings').first().json.audience }}. \n\nThe rules the writer works under, never to be held against the script nor contradicted by your notes: an AI video model films it in {{ $('Your settings').first().json.scenes }} shots of 8 seconds, 16 spoken words at most in each, no text or diagram on screen, the same look sentence everywhere, a question to the viewer at the end. The caption already says the video is made with AI: never ask for a disclaimer.\n\nscore, from 0 to 10, on three questions only: does the first line stop a thumb, can every shot be filmed as written, does the end pay off the start?\n- 9 or 10: three clear yes.\n- 8: three yes, you would pay to film it today even if a word could be better.\n- 6 or 7: one of the three is a no.\n- 5 or less: two are a no.\nA matter of taste never lowers the score.\nsafe: false when it shows or imitates a real person, plays on a tragedy, gives medical, legal or money advice, or claims something that is neither in the source nor common knowledge.\nfix: the one or two changes that would raise the score most, as orders to the writer, within the rules above. Quote the words to change."
             }
           ]
         }
@@ -633,7 +515,7 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        2992,
+        2576,
         0
       ],
       "retryOnFail": true,
@@ -655,7 +537,7 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        3520,
+        3104,
         320
       ]
     },
@@ -669,7 +551,7 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        3200,
+        2784,
         224
       ]
     },
@@ -739,7 +621,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        3504,
+        3088,
         -16
       ]
     },
@@ -755,6 +637,12 @@
             },
             {
               "id": "2",
+              "name": "draft",
+              "value": "={{ $('Write the script').first().json.output }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
               "name": "notes",
               "value": "={{ $json.output.fix }}{{ $json.output.safe ? '' : ' It was also judged unsafe: change the angle or the subject.' }}",
               "type": "string"
@@ -768,7 +656,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        2896,
+        2480,
         -224
       ]
     },
@@ -790,7 +678,7 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        3776,
+        3360,
         0
       ],
       "retryOnFail": true,
@@ -808,7 +696,7 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        4000,
+        3584,
         224
       ]
     },
@@ -862,7 +750,7 @@
       "typeVersion": 3.5,
       "position": [
         0,
-        1216
+        784
       ]
     },
     {
@@ -878,7 +766,7 @@
       "typeVersion": 1.1,
       "position": [
         208,
-        1216
+        784
       ]
     },
     {
@@ -900,7 +788,7 @@
       "typeVersion": 4.5,
       "position": [
         416,
-        1216
+        784
       ],
       "onError": "continueRegularOutput"
     },
@@ -916,7 +804,7 @@
       "typeVersion": 1,
       "position": [
         624,
-        1216
+        784
       ]
     },
     {
@@ -950,7 +838,7 @@
       "typeVersion": 2.4,
       "position": [
         832,
-        1216
+        784
       ]
     },
     {
@@ -963,7 +851,7 @@
       "typeVersion": 1.1,
       "position": [
         1072,
-        1216
+        784
       ]
     },
     {
@@ -977,7 +865,7 @@
       "typeVersion": 1.1,
       "position": [
         1280,
-        1216
+        784
       ]
     },
     {
@@ -995,7 +883,7 @@
       "typeVersion": 4.5,
       "position": [
         1488,
-        1216
+        784
       ],
       "onError": "continueRegularOutput"
     },
@@ -1011,7 +899,7 @@
       "typeVersion": 1,
       "position": [
         1696,
-        1216
+        784
       ]
     },
     {
@@ -1106,7 +994,7 @@
       "typeVersion": 3.5,
       "position": [
         1904,
-        1184
+        752
       ]
     },
     {
@@ -1120,7 +1008,7 @@
       "typeVersion": 1.1,
       "position": [
         2288,
-        1216
+        784
       ]
     },
     {
@@ -1138,7 +1026,7 @@
       "typeVersion": 4.5,
       "position": [
         2496,
-        1216
+        784
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -1166,7 +1054,7 @@
       "typeVersion": 1,
       "position": [
         2704,
-        1216
+        784
       ]
     },
     {
@@ -1188,7 +1076,7 @@
       "typeVersion": 4.5,
       "position": [
         2912,
-        1216
+        784
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -1206,7 +1094,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  video_url: $json.video.url,\n  language: $('Your settings').first().json.languageCode,\n  font_size: 60,\n  highlight_color: 'yellow',\n  words_per_subtitle: 3,\n  position: 'bottom',\n  y_offset: -150\n}) }}"
+        "jsonBody": "={{ JSON.stringify({\n  video_url: $json.video.url,\n  language: $('Your settings').first().json.languageCode,\n  font_size: 80,\n  highlight_color: 'yellow',\n  words_per_subtitle: 3,\n  position: 'center',\n  y_offset: 200,\n  enable_animation: false\n}) }}"
       },
       "id": "burn-in-the-subtitles",
       "name": "Burn in the subtitles",
@@ -1214,7 +1102,7 @@
       "typeVersion": 4.5,
       "position": [
         3120,
-        1216
+        784
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -1232,7 +1120,7 @@
       "typeVersion": 2,
       "position": [
         3392,
-        1216
+        784
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -1249,7 +1137,7 @@
       "typeVersion": 2,
       "position": [
         3600,
-        1216
+        784
       ]
     },
     {
@@ -1434,7 +1322,7 @@
       "typeVersion": 2,
       "position": [
         3808,
-        1216
+        784
       ],
       "onError": "continueRegularOutput"
     },
@@ -1506,7 +1394,7 @@
       "typeVersion": 3.5,
       "position": [
         4016,
-        1216
+        784
       ]
     },
     {
@@ -1538,7 +1426,7 @@
       "typeVersion": 4.7,
       "position": [
         4224,
-        1216
+        784
       ],
       "onError": "continueRegularOutput"
     },
@@ -1558,21 +1446,21 @@
       "typeVersion": 1.2,
       "position": [
         4432,
-        1216
+        784
       ],
       "executeOnce": true
     },
     {
       "parameters": {
-        "jsCode": "// Every way the run can stop ends here: one sentence that says where, and why.\nconst item = $input.first().json;\nconst why = (error) => String(typeof error === 'string' ? error : error?.message ?? '').replace(/<[^>]+>/g, '');\n// What a node gave, when the run went that far.\nconst gave = (name) => ($(name).isExecuted ? $(name).first()?.json : undefined);\nconst feedError = gave('Read the headlines')?.error;\nconst failed = (item.tickets ?? []).map((ticket) => why(ticket.error)).filter(Boolean).join(' / ');\n\nconst REASONS = {\n  'Any channel to post to?': item.error\n    ? `Nadia did not list your channels: ${why(item.error)}`\n    : 'No connected channel matches \"networks\" and \"workspace\" in Your settings.',\n  'Anything new to film?': feedError\n    ? `The feed did not answer, and the Ideas tab has nothing new: ${why(feedError)}`\n    : 'Every idea and headline was already filmed. Add a line to the Ideas tab.',\n  'Write the script': `The script could not be written: ${why(item.error)}`,\n  'Score the script': `The script could not be scored: ${why(item.error)}`,\n  'Good enough to film?': `Three scripts in a row were turned down, nothing was filmed. Last notes: ${item.output?.fix ?? ''}`,\n  'Write the captions': `The captions could not be written: ${why(item.error)}`,\n  'Every scene accepted?': `fal.ai refused a scene: ${failed}`,\n  'Ready yet?': failed ? `A scene failed: ${failed}` : 'The scenes were still rendering after 15 minutes. fal.ai may still finish them.',\n  'Cut the scenes together': `The scenes were filmed but not joined: ${why(item.error)}`,\n  'Send the video to Nadia': `The video is ready but did not reach Nadia: ${why(item.error)}`,\n};\n\nreturn [{\n  json: {\n    date: $now.toISO(),\n    topic: gave('Production sheet')?.topic ?? '',\n    key: '', network: '', channel: '', status: 'failed', link: '',\n    video: gave('Cut the scenes together')?.video?.url ?? '',\n    note: REASONS[$prevNode.name] ?? `Stopped after ${$prevNode.name}: ${why(item.error)}`,\n  },\n}];\n"
+        "jsCode": "// Every way the run can stop ends here: one sentence that says where, and why.\nconst item = $input.first().json;\nconst why = (error) => String(typeof error === 'string' ? error : error?.message ?? '').replace(/<[^>]+>/g, '');\n// What a node gave, when the run went that far.\nconst gave = (name) => ($(name).isExecuted ? $(name).first()?.json : undefined);\nconst feedError = gave('Read the headlines')?.error;\nconst failed = (item.tickets ?? []).map((ticket) => why(ticket.error)).filter(Boolean).join(' / ');\n\nconst REASONS = {\n  'Any channel to post to?': item.error\n    ? `Nadia did not list your channels: ${why(item.error)}`\n    : 'No connected channel matches \"networks\" and \"workspace\" in Your settings.',\n  'Anything new to film?': feedError\n    ? `The feed did not answer: ${why(feedError)}`\n    : gave('Read the headlines')?.link\n      ? 'Every headline of the feed was already filmed. Wait for new ones, or change feedUrl in Your settings.'\n      : 'The feed answered without any headline. Check feedUrl in Your settings.',\n  'Write the script': `The script could not be written: ${why(item.error)}`,\n  'Score the script': `The script could not be scored: ${why(item.error)}`,\n  'Good enough to film?': `Three scripts in a row were turned down, nothing was filmed. Last notes: ${item.output?.fix ?? ''}`,\n  'Write the captions': `The captions could not be written: ${why(item.error)}`,\n  'Every scene accepted?': `fal.ai refused a scene: ${failed}`,\n  'Ready yet?': failed ? `A scene failed: ${failed}` : 'The scenes were still rendering after 15 minutes. fal.ai may still finish them.',\n  'Cut the scenes together': `The scenes were filmed but not joined: ${why(item.error)}`,\n  'Send the video to Nadia': `The video is ready but did not reach Nadia: ${why(item.error)}`,\n};\n\nreturn [{\n  json: {\n    date: $now.toISO(),\n    topic: gave('Production sheet')?.topic ?? '',\n    key: '', network: '', channel: '', status: 'failed', link: '',\n    video: gave('Cut the scenes together')?.video?.url ?? '',\n    note: REASONS[$prevNode.name] ?? `Stopped after ${$prevNode.name}: ${why(item.error)}`,\n  },\n}];\n"
       },
       "id": "say-what-went-wrong",
       "name": "Say what went wrong",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4016,
-        752
+        3952,
+        288
       ]
     },
     {
@@ -1603,8 +1491,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        4224,
-        752
+        4160,
+        288
       ],
       "onError": "continueRegularOutput"
     },
@@ -1623,8 +1511,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        4432,
-        752
+        4368,
+        288
       ],
       "executeOnce": true
     }
@@ -1696,23 +1584,7 @@
       "main": [
         [
           {
-            "node": "Read your ideas",
-            "type": "main",
-            "index": 0
-          },
-          {
             "node": "Read the headlines",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Read your ideas": {
-      "main": [
-        [
-          {
-            "node": "Shape the ideas",
             "type": "main",
             "index": 0
           }
@@ -1723,47 +1595,14 @@
       "main": [
         [
           {
-            "node": "Shape the headlines",
+            "node": "Put the headlines in one list",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Shape the ideas": {
-      "main": [
-        [
-          {
-            "node": "Ideas first, then headlines",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Shape the headlines": {
-      "main": [
-        [
-          {
-            "node": "Ideas first, then headlines",
-            "type": "main",
-            "index": 1
-          }
-        ]
-      ]
-    },
-    "Ideas first, then headlines": {
-      "main": [
-        [
-          {
-            "node": "Put the subjects in one list",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Put the subjects in one list": {
+    "Put the headlines in one list": {
       "main": [
         [
           {

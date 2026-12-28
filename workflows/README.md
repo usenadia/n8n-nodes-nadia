@@ -10,7 +10,7 @@ They are also what we submit to the [n8n template library](https://n8n.io/workfl
 | Send a Slack message for every post Nadia publishes | `published-post-to-slack.json` | **Trigger** on `post.published` → one Slack message per publication |
 | Log Instagram DMs from Nadia to Google Sheets | `dm-to-google-sheets.json` | **Trigger** on `dm.received` → one row per inbound DM |
 | Add emails captured by Nadia Instagram automations to Mailchimp | `email-captured-to-mailchimp.json` | **Trigger** on `automation.email_captured` → member created with the keyword as a tag, or tagged if already subscribed |
-| Turn headlines into multi-scene AI videos with Veo 3.1 and schedule them with Nadia | `headlines-to-ai-video.json` | Three mornings a week: a new subject (own ideas, then an RSS feed) → script written, scored and rewritten by AI → scenes rendered by Veo 3.1 on fal.ai, joined, subtitled → **one** Nadia node schedules it on every connected network (on YouTube, a draft to approve in the app) → Sheets log and Telegram message. 49 nodes |
+| Turn headlines into multi-scene AI videos for TikTok and Instagram with Veo 3.1 | `headlines-to-ai-video.json` | Three mornings a week: a headline never filmed (RSS feed) → script written, scored and rewritten by AI → scenes rendered by Veo 3.1 on fal.ai, joined, subtitled → **one** Nadia node schedules it on every connected network (on YouTube, a draft to approve in the app) → Sheets log and Telegram message. 45 nodes |
 
 ## Importing one
 
@@ -74,11 +74,23 @@ route, five cases (new address, known address, malformed address, wrong
 signature, second contact) against a fake Nadia API and a fake Mailchimp, and
 the editor of each opened to see every node drawn.
 The video one was run on 2026-12-28 on a fresh n8n 3.0.0 and a fresh 3.7.6:
-21 cases each (own idea, rewrite, three refusals, unsafe script, no channel,
-wrong key, dead feed, a scene refused or failed, a poll that breaks, a render
+22 cases each (rewrite, three refusals, unsafe script, no channel, wrong key,
+feed down, empty or entirely filmed, a scene refused or failed, a poll that breaks, a render
 that never ends, join, subtitles, upload and one post refused, draft…), with a
 real local Nadia (`local-go.sh`) and fakes for OpenAI, fal.ai, Google Sheets,
-Telegram and the feed. Never with the real services: no rendered video yet.
+Telegram and the feed.
+It was also run once for real the same day, on n8n 3.7.6, everything left as
+drafts: fal.ai, Google Sheets, Telegram and Nadia for real, the two OpenAI
+models replaced by Claude ones (no OpenAI key at hand), so **the two OpenAI
+nodes only ever ran against a fake**. What the real run changed: the scorer now
+knows the rules the writer works under and the notes it already gave, and the
+writer gets its last draft back (before, three drafts out of three were
+refused, the notes contradicting each other); the script may no longer ask for
+lines or diagrams, which Veo draws wrong; the subtitles left the bottom edge.
+On `auto-subtitle`, `y_offset` moved nothing while the entrance animation was
+on; the animation is off since, and that last setting has not been rendered.
+Never test one node of this workflow by a partial run started over the API: n8n
+ran the whole chain again and three scenes were paid twice.
 The fakes are one small HTTPS server on the Docker network of n8n, which
 answers under the real host names (`--network-alias queue.fal.run`…, its
 authority in `NODE_EXTRA_CA_CERTS`): the template runs as it ships.
@@ -122,4 +134,4 @@ after it: `images/<template>.png` (for example
 | `published-post-to-slack.json` | _pending submission_ |
 | `dm-to-google-sheets.json` | _pending submission_ |
 | `email-captured-to-mailchimp.json` | submitted 2026-12-13 (portal id 25033), sent back three times ("not compatible with n8n 3.0": Mailchimp nodes on 1.1, unknown to n8n 3.0.0), resubmitted 2026-12-17 with Mailchimp on version 1, under human review |
-| `headlines-to-ai-video.json` | _not submitted: Vincent sees the canvas first, then one real run_ |
+| `headlines-to-ai-video.json` | _not submitted: run once for real on 2026-12-28 (drafts), waiting for Vincent's yes_ |

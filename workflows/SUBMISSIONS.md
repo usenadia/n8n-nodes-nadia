@@ -193,10 +193,11 @@ For double opt-in, set Status to `pending` in **Add subscriber**: Mailchimp send
 
 **File** `headlines-to-ai-video.json`
 
-Not sent. Before sending: Vincent has seen the canvas, it has run once for real,
-and n8n has answered about the template before it.
+Not sent. It ran once for real on 2026-12-28 (Claude models in place of the
+OpenAI ones, drafts only). Before sending: one look at the subtitles as they are
+now set, Vincent's yes, and n8n's answer about the template before it.
 
-**Title** Turn headlines into multi-scene AI videos with Veo 3.1 and schedule them with Nadia
+**Title** Turn headlines into multi-scene AI videos for TikTok and Instagram with Veo 3.1
 
 **Description**
 
@@ -211,17 +212,17 @@ Creators, media and small brands who want regular short videos about their field
 
 ## What it does
 
-Three mornings a week, the workflow finds a subject you have never covered, writes a script, films it scene by scene with Veo 3.1, joins the scenes, burns in the subtitles, and hands the video to Nadia. A single Nadia node then schedules it on every network you connected, each with its own caption, in the next free slot of that channel.
+Three mornings a week, the workflow picks a headline you have never covered, writes a script, films it scene by scene with Veo 3.1, joins the scenes, burns in the subtitles, and schedules the video on every network you connected, each with its own caption, in the next free slot of that channel (on YouTube, as a draft you approve).
 
 Nothing is filmed on a weak script: a second AI scores it, sends it back with notes, and gives up after three tries. A render costs money, a rewrite almost nothing.
 
 ## How it works
 
-1. **Find a subject.** The Ideas tab of your Google Sheet goes first, then an RSS feed. Everything already in the Log tab is skipped.
-2. **Write, score, rewrite.** An AI Agent writes the scenes and checks its facts on Wikipedia. A second model scores the script; under 8 out of 10, it goes back with notes.
+1. **Find a subject.** The headlines come from an RSS feed. Everything already in the Log tab of your Google Sheet is skipped.
+2. **Write, score, rewrite.** An AI Agent writes the scenes and checks its facts on Wikipedia. A second model scores the script; under 8 out of 10, it goes back with its notes, and the writer changes only what they say.
 3. **Write the captions.** One per network you connected, within its length limit.
 4. **Film.** Every scene starts at the same time on fal.ai. The loop asks every 20 seconds and stops after 15 minutes.
-5. **Cut.** The scenes are joined in order and subtitled word by word.
+5. **Cut.** The scenes are joined in order and subtitled, three words at a time.
 6. **Schedule.** Nadia fetches the video by its URL, then one node creates a post per channel: Instagram, TikTok, Facebook, LinkedIn, X, Threads, Bluesky, Mastodon, and a draft on YouTube.
 7. **Report.** One line per post in the Log tab, and one Telegram message. If any step fails, you get a message that says which one and why.
 
@@ -231,7 +232,7 @@ A YouTube post made through the Nadia node is a draft: nothing goes to YouTube u
 
 ## Setup
 
-1. **Google Sheets**: create a file with two tabs, `Log` (empty) and `Ideas` (columns `idea` and `notes`). Paste its address in **Your settings**.
+1. **Google Sheets**: create a file with an empty tab named `Log`. Paste its address in **Your settings**.
 2. **fal.ai**: create a Header Auth credential, name `Authorization`, value `Key <your key>`, and pick it in the five HTTP nodes.
 3. **OpenAI**: add your credential to **Writer model** and **Fast model**, or swap them for other chat models.
 4. **Telegram**: add your bot, and your chat ID in **Your settings**.
