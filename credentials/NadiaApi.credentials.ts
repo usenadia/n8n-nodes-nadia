@@ -41,7 +41,7 @@ export class NadiaApi implements ICredentialType {
 		type: 'generic',
 		properties: {
 			headers: {
-				// Not a Bearer token: the public API reads the key raw.
+				// The key alone: the public API takes it with or without Bearer.
 				Authorization: '={{$credentials.apiKey}}',
 			},
 		},
