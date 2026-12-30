@@ -92,9 +92,19 @@ export class NadiaTrigger implements INodeType {
 						description: 'A comment was received on a post of a connected channel',
 					},
 					{
+						name: 'DM Deleted',
+						value: 'dm.deleted',
+						description: 'Someone took back a direct message, on either side of the conversation',
+					},
+					{
 						name: 'DM Received',
 						value: 'dm.received',
 						description: 'A direct message was received on a connected channel',
+					},
+					{
+						name: 'DM Sent',
+						value: 'dm.sent',
+						description: 'A connected channel sent a direct message, from Nadia or from the app of the network',
 					},
 					{
 						name: 'Email Captured',

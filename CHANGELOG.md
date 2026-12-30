@@ -7,6 +7,7 @@
   so the default applies. A setting the channel has a default for is no longer
   mandatory and starts out of the list; add it to send another value for this
   post.
+- The Trigger offers *DM Sent* (`dm.sent`) and *DM Deleted* (`dm.deleted`).
 
 ## 0.9.2
 
