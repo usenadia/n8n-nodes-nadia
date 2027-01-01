@@ -1,0 +1,65 @@
+# Lives in the mirror repository (usenadia/n8n-nodes-nadia), pushed there by
+# .github/workflows/publish-n8n.yml of the nadia repo. Edit it here, never
+# in the mirror.
+#
+# This job holds the OIDC token that npm trusts for n8n-nodes-nadia: every
+# action is pinned by the SHA of its tag (the same ones as the nadia repo's
+# workflows, plan 174 phase 6), never by a tag that can be moved.
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # No `version:` — action-setup reads `packageManager` from
+      # package.json, and specifying both makes it abort.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      # Node 24, not 22: publishing through OIDC needs npm >= 11.5.1, and
+      # Node 22 still ships npm 10 (the publish step pins npm 12 anyway).
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      # Frozen: the lockfile is the one publish-n8n.yml of the nadia repo
+      # installed with --frozen-lockfile before pushing this tree.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test
+
+      # The tag comes in through env, never pasted into the script.
+      - name: Take the version from the release tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION="${TAG#n8n-v}"
+          VERSION="${VERSION#v}"
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+
+      # OIDC / Trusted Publisher — no NPM_TOKEN anywhere. Published
+      # directly, no approval step: the trusted publisher allows `npm
+      # publish` (Vincent, 2026-10-21 — a release must not wait on a manual
+      # click). The official scan already gated the tarball in the nadia repo
+      # before the tag.
+      - name: Publish to npm
+        run: npx --yes npm@12 publish --access public
