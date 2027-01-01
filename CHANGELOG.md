@@ -8,6 +8,10 @@
   mandatory and starts out of the list; add it to send another value for this
   post.
 - The Trigger offers *DM Sent* (`dm.sent`) and *DM Deleted* (`dm.deleted`).
+- Both nodes come up when you search the nodes panel for a network (Instagram,
+  TikTok, LinkedIn…), *social media*, *schedule post* or *direct message*, not
+  only for *Nadia*.
+- New icon: Nadia the octopus.
 
 ## 0.9.2
 

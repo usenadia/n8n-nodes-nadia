@@ -1,0 +1,42 @@
+{
+	"node": "n8n-nodes-nadia.nadiaTrigger",
+	"nodeVersion": "2.0",
+	"codexVersion": "1.0",
+	"categories": [
+		"Marketing & Content",
+		"Communication"
+	],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://usenadia.com/docs/integrations/n8n#the-credential"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://usenadia.com/docs/integrations/n8n"
+			}
+		]
+	},
+	"alias": [
+		"UseNadia",
+		"social media",
+		"Instagram",
+		"TikTok",
+		"LinkedIn",
+		"Facebook",
+		"X (Twitter)",
+		"Threads",
+		"Bluesky",
+		"Mastodon",
+		"Pinterest",
+		"post published",
+		"post failed",
+		"content approval",
+		"new comment",
+		"new message",
+		"direct message",
+		"DM",
+		"email capture"
+	]
+}

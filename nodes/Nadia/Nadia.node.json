@@ -1,0 +1,47 @@
+{
+	"node": "n8n-nodes-nadia.nadia",
+	"nodeVersion": "2.0",
+	"codexVersion": "1.0",
+	"categories": [
+		"Marketing & Content",
+		"Communication"
+	],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://usenadia.com/docs/integrations/n8n#the-credential"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://usenadia.com/docs/integrations/n8n"
+			}
+		]
+	},
+	"alias": [
+		"UseNadia",
+		"social media",
+		"social media post",
+		"social media scheduler",
+		"schedule post",
+		"publish post",
+		"content calendar",
+		"Instagram",
+		"TikTok",
+		"LinkedIn",
+		"Facebook",
+		"X (Twitter)",
+		"Threads",
+		"Bluesky",
+		"Mastodon",
+		"Pinterest",
+		"reel",
+		"story",
+		"carousel",
+		"comment reply",
+		"direct message",
+		"DM",
+		"inbox",
+		"analytics"
+	]
+}
